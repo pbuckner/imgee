@@ -8,6 +8,9 @@ version = "1.7.1.dev3"
 description = "ImGee widgets for Python, on top of imgui-bundle"
 readme = "README.md"
 requires-python = "==3.12.*"
+# MIT: this package's own code. The rest: what the wheel also contains (README.md, "Licences").
+license = "MIT AND BSD-3-Clause AND Zlib AND OFL-1.1 AND Apache-2.0"
+license-files = ["LICENSE", "licenses/*.txt", "src/imgee/fonts/LICENSE-*.txt"]
 dependencies = ["imgui-bundle==1.93.101"]                      # exactly: see CMakeLists.txt
 
 [tool.scikit-build]

@@ -36,3 +36,19 @@ With any other release, `import imgee` raises `ImportError`.
 
 `.github/workflows/build.yml` builds and tests the release wheels, with cibuildwheel: Windows x64, Linux x64
 (manylinux_2_28) and macOS arm64 (14 or later).
+
+## Licences
+
+This package is MIT (`LICENSE`). Its wheels also contain, under their own licences (in `licenses/` and the fonts'
+folder):
+
+| | licence |
+|---|---|
+| [ImGee](https://github.com/slgoldberg/ImGee), by Steven L. Goldberg: the widgets | BSD-3-Clause |
+| [imgui_markdown](https://github.com/juliettef/imgui_markdown) (in ImGee, modified) | Zlib |
+| [Dear ImGui](https://github.com/ocornut/imgui) ([imgui-bundle's version](https://github.com/pthom/imgui)), and its Proggy fonts | MIT |
+| [stb](https://github.com/nothings/stb) (in ImGee and Dear ImGui) | MIT |
+| [nanobind](https://github.com/wjakob/nanobind) | BSD-3-Clause |
+| [robin-map](https://github.com/Tessil/robin-map) (in nanobind) | MIT |
+| Roboto Regular, Medium, Light, Roboto Mono | OFL-1.1 |
+| Roboto Bold, Italic, Bold Italic | Apache-2.0 |
