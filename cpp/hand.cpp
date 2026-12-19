@@ -3,7 +3,7 @@
 //
 //   imgee.register_memory_image / unregister_memory_image / has_memory_image / image
 //       Markdown ![alt](name), <icon name> and icon=name on badges and pills draw images registered
-//       here (ImGee's own disk and network image service is not used).
+//       here. (document_viewer() also loads images from files and the web: see document images.)
 //   imgee.live_contexts()      diagnostic: ImGui contexts ImGee keeps state for
 //
 // Images: xp_imgui's renderers service ImGui's managed textures, giving each its id when it uploads it
@@ -101,6 +101,53 @@ static ImGui::MarkdownImageData image_callback(ImGui::MarkdownLinkCallbackData d
     return img;
 }
 
+// ---- document images ------------------------------------------------------------------------------
+// document_viewer() also draws images from files and the web. ImGee's own service finds, downloads (in a
+// thread), decodes and caches them, then asks the host for a texture id, once, for all windows. Here the pixels
+// become a registered image under a private name, and the id a stand-in for it; pgee_DocumentImageCallback then
+// replaces the stand-in with the id of the current window's own texture.
+static const int DOC_IMAGE_IDS = 0x40000000;             // stand-ins: above any real texture id
+
+static std::string doc_image_name(ImTextureID id) { return "\n" + std::to_string((int)id); }
+
+static ImTextureID create_doc_image(const unsigned char* rgba, int width, int height, void*) {
+    static int count = 0;
+    auto p = std::make_shared<Pixels>();
+    p->w = width;
+    p->h = height;
+    p->rgba.assign(rgba, rgba + (size_t)width * (size_t)height * 4);
+    ImTextureID id = (ImTextureID)(DOC_IMAGE_IDS + ++count);
+    g_images[doc_image_name(id)] = p;
+    return id;
+}
+
+static void delete_doc_image(ImTextureID id, void*) { g_images.erase(doc_image_name(id)); }
+
+ImGui::MarkdownImageData ImGui::MarkdownImageService::pgee_DocumentImageCallback(MarkdownLinkCallbackData data) {
+    MarkdownImageData img = image_callback(data);        // a registered image first
+    if (img.isValid || img.isLoading) return img;
+    img = DefaultMarkdownImageCallback(data);
+    if (!img.isValid || (int)img.user_texture_id <= DOC_IMAGE_IDS) return img;
+    ImTextureData* t = texture_for(doc_image_name(img.user_texture_id));
+    if (t && t->GetTexID() != (ImTextureID)0) {
+        img.user_texture_id = t->GetTexID();
+    } else {                                             // uploaded by the renderer at the end of this frame
+        img.isValid = false;
+        img.isLoading = t != nullptr;
+    }
+    return img;
+}
+
+// A download still running when the process exits must not touch ImGee's queue, destroyed by then: downloads of
+// an older cache generation are dropped. (Made after the queue, so destroyed before it.)
+struct StopDownloadsAtExit {
+    StopDownloadsAtExit() {
+        ImGui::MarkdownImageService::GetCompletedMutex();
+        ImGui::MarkdownImageService::GetCompletedQueue();
+    }
+    ~StopDownloadsAtExit() { ImGui::MarkdownImageService::GetCacheGeneration().fetch_add(1); }
+};
+
 // ---- stationary tooltips with a str id ------------------------------------------------------------------
 // A str id must hash to the same ImGuiID at begin and at end. ImGee's own str overloads call GetID()
 // in both, but begin switches to the tooltip's window, so end hashed a different id, found no state,
@@ -124,6 +171,11 @@ static std::unique_ptr<TT::TooltipConfig> g_default_tooltip_config;
 void pgee_bind_hand(nb::module_& m) {
     ImGui::SetNamedTextureResolver(&resolve_named);
     ImGui::SetDefaultMarkdownImageCallback(&image_callback);    // replaces ImGee's disk/network image service
+    ImGee::HostBackend backend;
+    backend.CreateTextureRGBA8 = &create_doc_image;             // ... which document_viewer() uses
+    backend.DeleteTexture = &delete_doc_image;
+    ImGee::SetHostBackend(backend);
+    static StopDownloadsAtExit stop_downloads_at_exit;
 
     m.def("register_memory_image", [](const std::string& name, nb::bytes data) {
         int w = 0, h = 0;

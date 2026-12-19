@@ -1,6 +1,11 @@
 """Does imgee, with its private copy of ImGui's core, really work inside the installed imgui_bundle? No window needed."""
 import ctypes
+import http.server
 import os
+import struct
+import threading
+import time
+import zlib
 
 import pytest
 from imgui_bundle import imgui
@@ -30,6 +35,7 @@ def ctx():
 def frame(draw):
     """Run draw() in a window: (its result, vertices it added as imgui_bundle counts them)."""
     imgui.new_frame()
+    imgui.set_next_window_size(imgui.ImVec2(700, 500), imgui.Cond_.always)
     imgui.begin("test")
     before = imgui.get_window_draw_list().vtx_buffer.size()
     result = draw()
@@ -124,6 +130,98 @@ def test_bundled_fonts_as_roles(ctx):
         imgee.set_font_role(role, font)
         assert imgee.get_font(role) is font
     assert {"LICENSE-OFL-1.1.txt", "LICENSE-Apache-2.0.txt"} <= set(os.listdir(imgee.FONT_DIR))
+
+
+def png(width, height):
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress((b"\0" + b"\xff\0\0" * width) * height)) + chunk(b"IEND", b""))
+
+
+@pytest.fixture
+def web():
+    """A web server on this machine with one image, any /*.png: (its address, the paths requested)."""
+    requested = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            requested.append(self.path)
+            body = png(37, 19)
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_args):
+            pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}", requested
+    server.shutdown()
+    server.server_close()
+
+
+_next_texture = iter(range(1, 10000))
+
+
+def upload_textures():
+    """What a renderer does after each frame: {texture id: (width, height)} of the current context."""
+    out = {}
+    for tex in imgui.get_platform_io().textures:
+        if tex.status == imgui.ImTextureStatus.want_create:
+            tex.set_tex_id(next(_next_texture))
+        if tex.status in (imgui.ImTextureStatus.want_create, imgui.ImTextureStatus.want_updates):
+            tex.status = imgui.ImTextureStatus.ok
+        out[tex.tex_id] = (tex.width, tex.height)
+    return out
+
+
+def draws_image(draw, size, timeout=10.0):
+    """Run frames until one draws with a texture of this size."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        frame(draw)
+        textures = upload_textures()
+        for draw_list in imgui.get_draw_data().cmd_lists:
+            for cmd in draw_list.cmd_buffer:
+                if cmd.elem_count and textures.get(cmd.tex_ref.get_tex_id()) == size:
+                    return True
+        time.sleep(0.02)
+    return False
+
+
+def viewer(markdown, base_dir=None):
+    state, config = imgee.DocumentViewerState(), imgee.DocumentViewerConfig()
+    if base_dir is not None:
+        config.base_dir = str(base_dir)
+    return lambda: imgee.document_viewer("doc", markdown, state, config)
+
+
+def test_document_viewer_web_image_in_two_windows(web):
+    address, requested = web
+    draw = viewer(f"![red]({address}/web.png)")
+    a, b = new_context(), new_context()
+    for c in (a, b):                      # each window has textures of its own; one download serves both
+        imgui.set_current_context(c)
+        assert draws_image(draw, (37, 19)), requested
+    assert requested == ["/web.png"]
+    imgui.set_current_context(a)
+    imgui.destroy_context(a)
+    imgui.set_current_context(b)
+    assert draws_image(draw, (37, 19))
+    imgui.destroy_context(b)
+
+
+def test_document_viewer_file_image(ctx, tmp_path):
+    (tmp_path / "local.png").write_bytes(png(23, 11))
+    assert draws_image(viewer("![red](local.png)", tmp_path), (23, 11))
+
+
+def test_markdown_does_not_download(ctx, web):
+    address, requested = web
+    assert not draws_image(lambda: imgee.markdown.text(f"![red]({address}/text.png)"), (37, 19), timeout=1.0)
+    assert requested == []
 
 
 def test_error_becomes_exception():

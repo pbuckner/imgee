@@ -6,7 +6,7 @@
 //   * ImGee keeps state per ImGui context (each xp_imgui window has one). On a context's first use
 //     an ImGui shutdown hook is registered on it; DestroyContext() runs it and all of that
 //     context's ImGee state is dropped (see on_context_shutdown). No host involvement is needed.
-//   * ImGee's ways out of the process (links, remote images) are redirected (see common.h).
+//   * Links ImGee opens are checked, and opened without a shell (see common.h).
 #include "nb_common.h"
 
 #include <algorithm>
@@ -74,11 +74,11 @@ int pgee_safe_system(const char* command) {
     return pgee::open_url(cmd.substr(a + 1, b - a - 1)) ? 0 : 1;
 }
 
-// macOS / Linux: remote image fetching (curl through popen) is not available.
+// macOS / Linux: no images through a `curl` shell command (ImGee tries libcurl first, which is enough).
 FILE* pgee_no_popen(const char*, const char*) { errno = ENOSYS; return nullptr; }
 
 #if defined(_WIN32)
-// Windows: ImGee looks up ShellExecuteA (links) and WinINet (remote images) with GetProcAddress.
+// Windows: ImGee looks up ShellExecuteA (links) with GetProcAddress.
 static HINSTANCE WINAPI pgee_ShellExecuteA(HWND, LPCSTR, LPCSTR file, LPCSTR, LPCSTR, INT) {
     bool ok = file && pgee::open_url(file);
     return (HINSTANCE)(INT_PTR)(ok ? 33 : 2);               // > 32 is success; 2 = ERROR_FILE_NOT_FOUND
@@ -87,7 +87,6 @@ static HINSTANCE WINAPI pgee_ShellExecuteA(HWND, LPCSTR, LPCSTR file, LPCSTR, LP
 FARPROC WINAPI pgee_GetProcAddress(HMODULE module, LPCSTR name) {
     if (HIWORD((ULONG_PTR)name) != 0) {                    // a name, not an ordinal
         if (strcmp(name, "ShellExecuteA") == 0) return (FARPROC)&pgee_ShellExecuteA;
-        if (strncmp(name, "Internet", 8) == 0) return nullptr;
     }
     return GetProcAddress(module, name);                    // (not the macro: common.h #undef'd it)
 }

@@ -18,13 +18,15 @@
 #include "imgui_internal.h"
 #include "imgui193_compat.h"
 
-// ImGee reaches outside the process in three ways, all redirected here (see binding.cpp):
+// ImGee reaches outside the process in two ways (see runtime.cpp):
 //   * links: OpenURL() runs system("open \"<url>\" &") / ("xdg-open ...") on macOS / Linux, and
 //     ShellExecuteA (looked up with GetProcAddress) on Windows. A quote in a URL from Markdown
 //     content would run shell commands, and any link could launch a program. Here links go to
 //     pgee::open_url(): web pages open in the browser (Python's webbrowser), local documents only
 //     if they are a document type, and nothing else.
-//   * remote images: popen("curl ... '<url>'") on macOS / Linux, WinINet on Windows: refused.
+//   * remote images, only in document_viewer() (elsewhere Markdown draws registered images only, see hand.cpp):
+//     downloaded with libcurl on macOS / Linux, WinINet on Windows. If libcurl fails, ImGee would also try
+//     popen("curl ... '<url>'"): refused, a shell command is not needed.
 int   pgee_safe_system(const char* command);
 FILE* pgee_no_popen(const char* command, const char* mode);
 #if defined(_WIN32)
@@ -47,7 +49,17 @@ FARPROC WINAPI pgee_GetProcAddress(HMODULE module, LPCSTR name);
 #define ImGuiKnobFlags  ImGeeKnobFlags
 #define system pgee_safe_system
 #define popen  pgee_no_popen
+#define IMGUI_DISABLE_DOC_VIEWER        // included below (this name: ImGee copies IMGEE_DISABLE_... to another macro)
 #include "imgee.h"
+#undef IMGUI_DISABLE_DOC_VIEWER
+// The document viewer loads images (web, files) itself, with ImGee's DefaultMarkdownImageCallback, which needs a
+// host that can create a texture at once. hand.cpp's callback goes around it, with ImGui's managed textures.
+namespace ImGui { namespace MarkdownImageService {
+    MarkdownImageData pgee_DocumentImageCallback(MarkdownLinkCallbackData data);
+} }
+#define DefaultMarkdownImageCallback pgee_DocumentImageCallback
+#include "extensions/DocViewer/imgui_doc_viewer.h"
+#undef DefaultMarkdownImageCallback
 #ifdef IMGEE_BINDING_DEMO               // nb_common.h: ImGee's showcase, under the same rules
 #include "imgee_demo.h"
 #endif
