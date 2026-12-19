@@ -34,4 +34,5 @@ With any other release, `import imgee` raises `ImportError`.
     python3.12 -m pip install pytest dist/*.whl
     python3.12 -m pytest -v -rA
 
-`.github/workflows/build.yml` does the same on Windows, Linux and macOS (arm64).
+`.github/workflows/build.yml` builds and tests the release wheels, with cibuildwheel: Windows x64, Linux x64
+(manylinux_2_28) and macOS arm64 (14 or later).
