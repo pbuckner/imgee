@@ -1118,7 +1118,7 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("dst").none() = nb::none(),
         "ImGui::ApplyDefaultTheme (themes/imgui_styles.h)");
     m.def("make_markdown_heading_slug", [](const std::string& a_text) {
-        auto&& r = static_cast<std::string (*)(const char *, unsigned long)>(&ImGui::MakeMarkdownHeadingSlug)(a_text.c_str(), (unsigned long)a_text.size());
+        auto&& r = static_cast<std::string (*)(const char *, size_t)>(&ImGui::MakeMarkdownHeadingSlug)(a_text.c_str(), (size_t)a_text.size());
         return r;
     },
         nb::arg("text"),
@@ -1126,7 +1126,7 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     m.def("parse_markdown_toc", [](const std::string& a_markdown, int a_max_heading_level) -> nb::tuple {
         std::vector<ImGui::DocumentTocEntry> o_out_toc{};
         std::string o_out_first_h1;
-        static_cast<void (*)(const char *, unsigned long, std::vector<ImGui::DocumentTocEntry> &, int, std::string *)>(&ImGui::ParseMarkdownToc)(a_markdown.c_str(), (unsigned long)a_markdown.size(), o_out_toc, a_max_heading_level, &o_out_first_h1);
+        static_cast<void (*)(const char *, size_t, std::vector<ImGui::DocumentTocEntry> &, int, std::string *)>(&ImGui::ParseMarkdownToc)(a_markdown.c_str(), (size_t)a_markdown.size(), o_out_toc, a_max_heading_level, &o_out_first_h1);
         return nb::make_tuple(o_out_toc, o_out_first_h1);
     },
         nb::arg("markdown"),
@@ -1186,7 +1186,7 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         "ImGui::StepDocumentSearchMatch (extensions/DocViewer/imgui_doc_viewer.h)");
     m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_markdown_text, ImGui::DocumentViewerState& a_state, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, unsigned long, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_markdown_text.c_str(), (unsigned long)a_markdown_text.size(), a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
+        auto&& r = static_cast<bool (*)(const char *, const char *, size_t, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_markdown_text.c_str(), (size_t)a_markdown_text.size(), a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
         return r;
     },
         nb::arg("str_id"),
