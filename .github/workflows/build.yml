@@ -1,0 +1,43 @@
+# Build the wheel on each platform, install it with the imgui-bundle release it is pinned to, and draw with it
+# (headless). The Windows job is the one that matters: imgui-bundle's wheel there is MSVC's. Publishes nothing.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15]     # x64, x64, arm64
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"                    # as imgui-bundle's wheel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the wheel
+        run: python -m pip wheel . --no-deps -w dist -v
+      - name: Install it, with the pinned imgui-bundle
+        run: python -m pip install pytest dist/*.whl
+      - name: Draw with it
+        run: python -X faulthandler -m pytest -v -rA
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wheel-${{ matrix.os }}                    # (Linux: not a manylinux wheel, for testing only)
+          path: dist/*.whl
+          if-no-files-found: ignore

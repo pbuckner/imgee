@@ -1,0 +1,18 @@
+[build-system]
+requires = ["scikit-build-core>=0.11", "nanobind==3.1.0"]      # nanobind internals v22, as imgui-bundle 1.93.101
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "imgee"
+version = "1.7.1.dev2"
+description = "ImGee widgets for Python, on top of imgui-bundle"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = ["imgui-bundle==1.93.101"]                      # exactly: see CMakeLists.txt
+
+[tool.scikit-build]
+minimum-version = "0.11"
+wheel.packages = ["src/imgee"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

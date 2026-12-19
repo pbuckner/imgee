@@ -1,0 +1,280 @@
+// _imgui.imgee: the bindings written by hand -- what a mechanical binding would get wrong
+// (gen/policy.py, HAND, says why for each), and XPPython3's additions:
+//
+//   imgee.register_memory_image / unregister_memory_image / has_memory_image / image
+//       Markdown ![alt](name), <icon name> and icon=name on badges and pills draw images registered
+//       here (ImGee's own disk and network image service is not used).
+//   imgee.live_contexts()      diagnostic: ImGui contexts ImGee keeps state for
+//
+// Images: xp_imgui's renderers service ImGui's managed textures, giving each its id when it uploads it
+// (the next frame). Each window (ImGui context) gets its own copy of a registered image, as each has
+// its own renderer; until the upload, the image is skipped rather than drawn white.
+#include "nb_common.h"
+
+#include <memory>
+
+namespace TT = ImGui::TimedTooltip;
+
+// ---- registered images ----------------------------------------------------------------------------
+
+struct Pixels { int w = 0, h = 0; std::vector<unsigned char> rgba; };
+static std::map<std::string, std::shared_ptr<Pixels>> g_images;                       // name -> pixels
+static std::map<ImGuiContext*, std::map<std::string, ImTextureData*>> g_textures;     // per window
+
+static ImTextureData* texture_for(const std::string& name) {
+    auto img = g_images.find(name);
+    if (img == g_images.end()) return nullptr;
+    auto& per = g_textures[ImGui::GetCurrentContext()];
+    auto it = per.find(name);
+    if (it != per.end()) return it->second;
+    ImTextureData* t = IM_NEW(ImTextureData)();
+    t->Create(ImTextureFormat_RGBA32, img->second->w, img->second->h);
+    memcpy(t->Pixels, img->second->rgba.data(), img->second->rgba.size());
+    ImGui::RegisterUserTexture(t);                       // the renderer uploads every managed texture
+    per[name] = t;
+    return t;
+}
+
+void pgee::forget_context_images(ImGuiContext* ctx) {
+    auto it = g_textures.find(ctx);
+    if (it == g_textures.end()) return;
+    ImGuiContext* prev = ImGui::GetCurrentContext();
+    ImGui::SetCurrentContext(ctx);                       // (the renderer has already released the GPU side)
+    for (auto& kv : it->second) {
+        ImGui::UnregisterUserTexture(kv.second);
+        kv.second->DestroyPixels();
+        IM_DELETE(kv.second);
+    }
+    ImGui::SetCurrentContext(prev);
+    g_textures.erase(it);
+}
+
+// ImGee's named-texture hook (badge/pill icon=, <icon name>): asked at draw time, every frame.
+static ImTextureID resolve_named(const char* name, ImVec2* out_size) {
+    ImTextureData* t = name ? texture_for(name) : nullptr;
+    if (!t) return (ImTextureID)0;
+    if (out_size) *out_size = ImVec2((float)t->Width, (float)t->Height);
+    return t->GetTexID();                                // 0 until uploaded: ImGee then draws nothing
+}
+
+// The value of a name="..." / name=... attribute in an <img> attribute string, or "".
+static std::string name_attribute(const std::string& s) {
+    for (size_t p = s.find("name="); p != std::string::npos; p = s.find("name=", p + 5)) {
+        if (p > 0 && s[p - 1] != ' ' && s[p - 1] != '\t') continue;      // (not e.g. "filename=")
+        size_t v = p + 5;
+        if (v < s.size() && (s[v] == '"' || s[v] == '\'')) {
+            size_t e = s.find(s[v], v + 1);
+            return s.substr(v + 1, (e == std::string::npos ? s.size() : e) - v - 1);
+        }
+        size_t e = s.find_first_of(" \t/", v);
+        return s.substr(v, (e == std::string::npos ? s.size() : e) - v);
+    }
+    return std::string();
+}
+
+// Markdown images: registered memory images only (no disk or network access). The link is whatever the
+// Markdown gave: a plain name (![alt](name)), "<name =48 left>", "name{width=220 float=right}", or, for an
+// <img ...> tag, the tag's whole attribute string (src="name" width="32" float="left" lightbox /). As
+// ImGee's own callback (MarkdownImageService::DefaultMarkdownImageCallback) does, parse it with ImGee's
+// modifier parser and apply the modifiers -- size, float, caption, lightbox -- to the result; only the
+// texture lookup differs. `name=` is accepted as a synonym of `src=` (LuiGee's <img name=... />).
+static ImGui::MarkdownImageData image_callback(ImGui::MarkdownLinkCallbackData data) {
+    namespace MIS = ImGui::MarkdownImageService;
+    ImGui::MarkdownImageData img;
+    std::string raw(data.link ? data.link : "", data.link ? (size_t)data.linkLength : 0);
+    MIS::MarkdownImageModifiers mods = MIS::ParseMarkdownImageModifiers(raw);
+    std::string name = mods.clean_url;
+    if (name.empty()) name = name_attribute(raw);
+    if (name.rfind("texture://", 0) == 0) name = name.substr(10);
+    ImTextureData* t = texture_for(name);
+    if (!t) t = texture_for(raw.substr(0, raw.find('|')));          // "name|modifiers": the name part
+    if (t && t->GetTexID() != (ImTextureID)0) {
+        ImVec2 native((float)t->Width, (float)t->Height);
+        img.isValid = true;
+        img.useLinkCallback = false;
+        img.user_texture_id = t->GetTexID();
+        img.size = img.native_size = native;
+        MIS::ApplyMarkdownImageModifiers(img, mods, native, false);
+    } else if (t) {
+        img.isLoading = true;                            // registered: uploaded by the renderer at the end of this frame
+    }
+    return img;
+}
+
+// ---- stationary tooltips with a str id ------------------------------------------------------------------
+// A str id must hash to the same ImGuiID at begin and at end. ImGee's own str overloads call GetID()
+// in both, but begin switches to the tooltip's window, so end hashed a different id, found no state,
+// skipped its PopFont() and ImGui asserted ("Missing PopFont()"). Here the id resolved at begin (in
+// the item's window) is remembered for the matching end.
+static std::map<std::pair<ImGuiContext*, std::string>, ImGuiID> g_open_str_ids;
+
+void pgee::forget_context_tooltips(ImGuiContext* ctx) {
+    for (auto it = g_open_str_ids.begin(); it != g_open_str_ids.end();)
+        it = (it->first.first == ctx) ? g_open_str_ids.erase(it) : std::next(it);
+}
+
+static void remember_open(nb::handle str_id, ImGuiID hid, bool open) {
+    if (open && nb::isinstance<nb::str>(str_id))
+        g_open_str_ids[{ImGui::GetCurrentContext(), nb::cast<std::string>(str_id)}] = hid;
+}
+
+// The tooltip set with set_default_tooltip_config(): ImGee keeps the pointer, so the binding owns it.
+static std::unique_ptr<TT::TooltipConfig> g_default_tooltip_config;
+
+void pgee_bind_hand(nb::module_& m) {
+    ImGui::SetNamedTextureResolver(&resolve_named);
+    ImGui::SetDefaultMarkdownImageCallback(&image_callback);    // replaces ImGee's disk/network image service
+
+    m.def("register_memory_image", [](const std::string& name, nb::bytes data) {
+        int w = 0, h = 0;
+        unsigned char* px = ImGeeStbi::LoadFromMemory(data.c_str(), data.size(), &w, &h);
+        if (!px) return nb::make_tuple(false, 0, 0);
+        auto p = std::make_shared<Pixels>();
+        p->w = w;
+        p->h = h;
+        p->rgba.assign(px, px + (size_t)w * h * 4);
+        ImGeeStbi::ImageFree(px);
+        g_images[name] = p;
+        return nb::make_tuple(true, w, h);
+    }, nb::arg("name"), nb::arg("data"),
+       "register_memory_image(name, data) -> (ok, width, height): PNG/JPEG/BMP/GIF/TGA bytes, usable as\n"
+       "![alt](name) in Markdown, <icon name>, icon=name on badges and pills, and with image(name).");
+    m.def("unregister_memory_image", [](const std::string& name) { g_images.erase(name); }, nb::arg("name"));
+    m.def("has_memory_image", [](const std::string& name) { return g_images.count(name) > 0; }, nb::arg("name"));
+    m.def("image", [](const std::string& name, std::optional<ImVec2> size) {
+        pgee::enter_nb();
+        ImTextureData* t = texture_for(name);
+        if (!t) return false;
+        ImGui::Image(t->GetTexRef(), size ? *size : ImVec2((float)t->Width, (float)t->Height));
+        return true;
+    }, nb::arg("name"), nb::arg("size").none() = nb::none(),
+       "image(name, size=None) -> bool: imgui.image() of a registered memory image (False if not registered).");
+    m.def("live_contexts", []() { return pgee::live_context_count(); },
+          "Diagnostic: the number of ImGui contexts imgee currently keeps state for.");
+
+    m.def("button", [](const std::string& label, std::optional<ImVec2> size) {
+        pgee::enter_nb();
+        return ImGui::ButtonLink(label.c_str(), size ? *size : ImVec2(0.0f, 0.0f));
+    }, nb::arg("label"), nb::arg("size").none() = nb::none(),
+       "button(label, size=None) -> LinkClickResult: imgui.button with a hand cursor (ImGui::ButtonLink).");
+    m.def("small_button", [](const std::string& label) {
+        pgee::enter_nb();
+        return ImGui::SmallButtonLink(label.c_str());
+    }, nb::arg("label"),
+       "small_button(label) -> LinkClickResult: imgui.small_button with a hand cursor (ImGui::SmallButtonLink).");
+
+    // File dialogs, called every frame with the caller's is_open: -> (is_open, filepath). False: nothing drawn
+    // (ImGee resets the dialog). C++'s result is dropped: filepath is written only when a file is picked, which
+    // also closes the dialog -- else it is None (not open, still open, or canceled).
+    m.def("open_file_dialog", [](const std::string& title, nb::handle is_open_arg, const std::string& starting_dir,
+                                 nb::handle extensions_arg, const std::string& confirm_label) {
+        std::optional<std::string> extensions = pgee::str_or_seq(extensions_arg, ";");
+        pgee::enter_nb();
+        bool is_open = static_cast<bool>(nb::bool_(is_open_arg));
+        std::string path;
+        ImGui::OpenFileDialog(title.c_str(), &is_open, &path, starting_dir.c_str(),
+                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str());
+        return nb::make_tuple(is_open, path.empty() ? nb::object(nb::none()) : nb::object(nb::str(path.c_str())));
+    }, nb::arg("title"), nb::arg("is_open"), nb::arg("starting_dir") = ".", nb::arg("extensions").none() = nb::none(),
+       nb::arg("confirm_label") = "Open",
+       "open_file_dialog(title, is_open, starting_dir='.', extensions=None, confirm_label='Open') -> (is_open, filepath):\n"
+       "call every frame with your flag; (True, None) while open, (False, path) when a file is picked, else (False, None).");
+    m.def("save_file_dialog", [](const std::string& title, nb::handle is_open_arg, const std::string& starting_dir,
+                                 const std::string& default_filename, nb::handle extensions_arg,
+                                 const std::string& confirm_label) {
+        std::optional<std::string> extensions = pgee::str_or_seq(extensions_arg, ";");
+        pgee::enter_nb();
+        bool is_open = static_cast<bool>(nb::bool_(is_open_arg));
+        std::string path;
+        ImGui::SaveFileDialog(title.c_str(), &is_open, &path, starting_dir.c_str(), default_filename.c_str(),
+                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str());
+        return nb::make_tuple(is_open, path.empty() ? nb::object(nb::none()) : nb::object(nb::str(path.c_str())));
+    }, nb::arg("title"), nb::arg("is_open"), nb::arg("starting_dir") = ".", nb::arg("default_filename") = "",
+       nb::arg("extensions").none() = nb::none(), nb::arg("confirm_label") = "Save",
+       "save_file_dialog(title, is_open, starting_dir='.', default_filename='', extensions=None, confirm_label='Save') ->\n"
+       "(is_open, filepath): as open_file_dialog.");
+
+    // One text link for Python: Dear ImGui's TextLink (ImGee's TextLink is TextUnformatted with a hand
+    // cursor; ExternalTextLink adds an icon). The url opens through pgee::open_url, like every link.
+    m.def("text_link", [](const std::string& label, std::optional<std::string> url,
+                          std::optional<pgee::Color> color, bool external) {
+        pgee::enter_nb();
+        if (color) ImGui::PushStyleColor(ImGuiCol_TextLink, color->v);
+        bool clicked = external ? ImGui::ExternalTextLink(label.c_str(), nullptr) : ImGui::NativeTextLink(label.c_str());
+        if (color) ImGui::PopStyleColor();
+        if (clicked && url && !url->empty()) pgee::open_url(*url);
+        return clicked;
+    }, nb::arg("label"), nb::arg("url").none() = nb::none(), nb::arg("color").none() = nb::none(),
+       nb::arg("external") = false,
+       "text_link(label, url=None, color=None, external=False) -> bool: a text link; True when clicked, then\n"
+       "opens url (as open_url) if given. color=None: the theme's link color. external=True: an external-link icon.");
+
+    m.def("end_zoomed_viewport", [](ImGui::ZoomableViewportState* state) {
+        pgee::enter_nb();
+        if (state) ImGui::EndZoomedViewport(*state);
+        else ImGui::EndZoomedViewport();
+    }, nb::arg("state").none() = nb::none(),
+       "ImGui::EndZoomedViewport (extensions/Viewport/imgui_zoomable_viewport.h): state=None calls the no-argument form.");
+
+    nb::module_ tt = nb::borrow<nb::module_>(m.attr("timed_tooltip"));
+    tt.def("begin_stationary_tooltip", [](nb::handle str_id, TT::TooltipConfig* config_override) {
+        pgee::enter_nb();
+        ImGuiID hid = pgee::nb_id(str_id);
+        bool open = TT::BeginStationaryTooltip(hid, config_override);
+        remember_open(str_id, hid, open);
+        return open;
+    }, nb::arg("str_id"), nb::arg("config_override").none() = nb::none(),
+       "ImGui::TimedTooltip::BeginStationaryTooltip (extensions/TimedTooltip/imgui_tooltip_ext.h): when True,\n"
+       "draw the content, then call end_stationary_tooltip() with the same id.");
+    tt.def("begin_stationary_tooltip_proxy", [](nb::handle str_id, bool is_hovered, TT::TooltipConfig* config_override) {
+        pgee::enter_nb();
+        ImGuiID hid = pgee::nb_id(str_id);
+        bool open = TT::BeginStationaryTooltipProxy(hid, is_hovered, config_override);
+        remember_open(str_id, hid, open);
+        return open;
+    }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("config_override").none() = nb::none(),
+       "ImGui::TimedTooltip::BeginStationaryTooltipProxy (extensions/TimedTooltip/imgui_tooltip_ext.h).");
+    tt.def("end_stationary_tooltip", [](nb::handle str_id) {
+        pgee::enter_nb();
+        if (str_id.is_none()) {
+            TT::EndStationaryTooltip();
+            return;
+        }
+        ImGuiID hid;
+        if (nb::isinstance<nb::str>(str_id)) {
+            auto it = g_open_str_ids.find({ImGui::GetCurrentContext(), nb::cast<std::string>(str_id)});
+            if (it == g_open_str_ids.end())
+                throw nb::value_error("end_stationary_tooltip(): no matching begin that returned True");
+            hid = it->second;
+            g_open_str_ids.erase(it);
+        } else {
+            hid = pgee::nb_id(str_id);
+        }
+        TT::EndStationaryTooltip(hid);
+    }, nb::arg("str_id").none() = nb::none(),
+       "ImGui::TimedTooltip::EndStationaryTooltip: str_id=None ends the most recently begun tooltip.");
+    tt.def("set_default_tooltip_config", [](TT::TooltipConfig* config) {
+        g_default_tooltip_config.reset(config ? new TT::TooltipConfig(*config) : nullptr);
+        TT::SetDefaultTooltipConfig(g_default_tooltip_config.get());
+    }, nb::arg("config").none(),
+       "ImGui::TimedTooltip::SetDefaultTooltipConfig: used by every tooltip without its own (None: ImGee's built-in).\n"
+       "A copy is kept: later changes to `config` need another call.");
+    tt.def("get_default_tooltip_config", []() -> nb::object {
+        if (!g_default_tooltip_config) return nb::none();
+        return nb::cast(TT::TooltipConfig(*g_default_tooltip_config));
+    }, "ImGui::TimedTooltip::GetDefaultTooltipConfig: a copy of the config set_default_tooltip_config() set, or None.");
+}
+
+// Types the generated bindings return: bound before them (runtime.cpp, pgee_create).
+void pgee_bind_hand_types(nb::module_& m) {
+    // ImGee's LinkClickResult, returned as is by its link widgets (user 2026-12-17). As in C++, testing
+    // the result (__bool__ -> operator bool) marks the click handled; a result never tested leaves the
+    // click to a following timed tooltip, which then toggles at once.
+    nb::class_<ImGui::LinkClickResult>(m, "LinkClickResult",
+        "What ImGee's link widgets return: truth-test it for the click (which marks the click handled).")
+        .def("__bool__", [](const ImGui::LinkClickResult& r) { return (bool)r; })
+        .def_prop_ro("clicked", [](const ImGui::LinkClickResult& r) { return r.clicked; },
+                     "Whether it was clicked, without marking the click handled.")
+        .def("__repr__", [](const ImGui::LinkClickResult& r) {
+            return std::string("LinkClickResult(clicked=") + (r.clicked ? "True" : "False") + ")"; });
+}
