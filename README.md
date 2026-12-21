@@ -29,7 +29,7 @@ This is not an official ImGee release. It is published by Peter Buckner, as part
 permission. Report problems with the Python package at https://github.com/pbuckner/py-imgee/issues, and
 problems with the widgets themselves at https://github.com/slgoldberg/ImGee.
 
-Function names follow Python conventions (`ImGui::Knob` is `imgee.knob`), and value widgets return
+Function names follow Python conventions (`ImGui::Knob` is `imgee.knob`) using snake_case, and value widgets return
 `(changed, value)`, as imgui-bundle's widgets do. See the [API documentation](https://xppython3.readthedocs.io/en/latest/development/modules/imgee.html).
 
 ## Requirements
