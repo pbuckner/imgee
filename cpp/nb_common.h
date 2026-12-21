@@ -43,7 +43,7 @@ namespace pgee {
     ImGuiID nb_id(nb::handle h);
 
     // pgee::enter() (see common.h), raising its Python exception through nanobind.
-    void enter_nb();
+    void enter_nb(bool fonts = true);
 
     nb::object opt_str(const char* s);                       // nullptr -> None
     // None -> nullopt; a str as is; a sequence of str joined with sep (e.g. file extensions ".json;.ini").

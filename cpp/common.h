@@ -77,7 +77,8 @@ namespace pgee {
     // Called on entry to every binding: notices ImGui context switches (each xp_imgui window has
     // its own context and font atlas), swaps in that context's ImGee font roles, and on a
     // context's first use registers the shutdown hook that drops its ImGee state.
-    void enter();
+    // fonts=false: the call assigns fonts itself (set_font_role ...): no automatic fonts for this context.
+    void enter(bool fonts = true);
 
     // conversions (throw PyError with an exception set)
     ImVec2   vec2(PyObject* o);                               // ImVec2, (x, y)

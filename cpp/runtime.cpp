@@ -354,11 +354,15 @@ static void auto_fonts(ImGuiContext* ctx) {
     if (ctx->WithinFrameScope) pgee::load_fonts(0.0f);     // (outside a frame: maybe the host is setting fonts up)
 }
 
-void pgee::enter() {
+void pgee::enter(bool fonts) {
     ImGuiContext* ctx = bundle_context();
     ImGui::SetCurrentContext(ctx);
     if (!ctx) { PyErr_SetString(PyExc_RuntimeError, "imgee: no current ImGui context"); throw PyError(); }      // first: g_last_ctx may be null too
-    if (ctx == g_last_ctx) { auto_fonts(ctx); sync_markdown_fonts(); return; }
+    if (ctx == g_last_ctx) {
+        if (fonts) auto_fonts(ctx); else g_fonts_decided.insert(ctx);
+        sync_markdown_fonts();
+        return;
+    }
     if (g_hooked.insert(ctx).second) {
         ImGuiContextHook hook;
         hook.Type = ImGuiContextHookType_Shutdown;
@@ -372,7 +376,7 @@ void pgee::enter() {
     for (size_t i = 0; i < cur.size(); i++)
         ImGui::Detail::GetFontRoleSlot((ImGui::ImFontRole)i) = (it != g_roles.end()) ? it->second[i] : nullptr;
     g_last_ctx = ctx;
-    auto_fonts(ctx);
+    if (fonts) auto_fonts(ctx); else g_fonts_decided.insert(ctx);
     sync_markdown_fonts();
 }
 
@@ -395,9 +399,9 @@ ImGuiID pgee::nb_id(nb::handle h) {
     }
 }
 
-void pgee::enter_nb() {
+void pgee::enter_nb(bool fonts) {
     try {
-        enter();
+        enter(fonts);
     } catch (const PyError&) {
         throw nb::python_error();
     }

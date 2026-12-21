@@ -202,6 +202,16 @@ void pgee_bind_hand(nb::module_& m) {
         return true;
     }, nb::arg("name"), nb::arg("size").none() = nb::none(),
        "image(name, size=None) -> bool: imgui.image() of a registered memory image (False if not registered).");
+    // Assigning fonts yourself: imgee then never loads its own for this window (runtime.cpp, auto_fonts).
+    m.def("set_font_role", [](ImGui::ImFontRole role, ImFont* font) {
+        pgee::enter_nb(false);
+        ImGui::SetFontRole(role, font);
+    }, nb::arg("role"), nb::arg("font"),
+       "ImGui::SetFontRole (extensions/Typography/imgui_font_roles.h)");
+    m.def("clear_font_roles", []() {
+        pgee::enter_nb(false);
+        ImGui::ClearFontRoles();
+    }, "ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)");
     m.def("load_fonts", [](std::optional<float> size) {
         pgee::enter_nb();
         return pgee::load_fonts(size ? *size : 0.0f);

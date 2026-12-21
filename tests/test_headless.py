@@ -247,6 +247,17 @@ def test_fonts_set_by_the_host_are_kept(ctx):
     assert names["bold"] == "Roboto-Medium.ttf" and names["italic"] != "Roboto-Italic.ttf"
 
 
+def test_fonts_set_in_the_first_frame_are_kept(ctx):
+    """As the docs show: fonts assigned in the draw function's first frame -- imgee then loads none of its own."""
+    def draw():
+        atlas = imgui.get_io().fonts
+        imgee.set_font_role(imgee.ImFontRole.bold,
+                            atlas.add_font_from_file_ttf(os.path.join(imgee.FONT_DIR, "Roboto-Medium.ttf"), 16))
+        imgee.markdown.text("**bold** and *italic*")
+        return [f.get_debug_name() for f in atlas.fonts]
+    assert frame(draw)[0][-1] == "Roboto-Medium.ttf" and "Roboto-Italic.ttf" not in frame(draw)[0]
+
+
 def test_load_fonts(ctx):
     assert imgee.load_fonts(20) is True
     assert font_role_names() == ROBOTO

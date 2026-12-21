@@ -369,18 +369,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("bg_col").none() = nb::none(),
         nb::arg("fg_col").none() = nb::none(),
         "ImGui::KeyCap (widgets/imgui_badges.h)");
-    m.def("set_font_role", [](ImGui::ImFontRole a_role, ImFont* a_font) {
-        pgee::enter_nb();
-        static_cast<void (*)(ImGui::ImFontRole, ImFont *)>(&ImGui::SetFontRole)(a_role, a_font);
-    },
-        nb::arg("role"),
-        nb::arg("font"),
-        "ImGui::SetFontRole (extensions/Typography/imgui_font_roles.h)");
-    m.def("clear_font_roles", []() {
-        pgee::enter_nb();
-        static_cast<void (*)()>(&ImGui::ClearFontRoles)();
-    },
-        "ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)");
     m.def("get_font", [](ImGui::ImFontRole a_role) {
         pgee::enter_nb();
         auto&& r = static_cast<ImFont * (*)(ImGui::ImFontRole)>(&ImGui::GetFont)(a_role);

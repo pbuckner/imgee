@@ -383,12 +383,6 @@ def key_cap(key_label: str, variant: BadgeVariant) -> None:
 def key_cap(key_label: str, bg_col: Color | None = None, fg_col: Color | None = None) -> None:
     """ImGui::KeyCap (widgets/imgui_badges.h)"""
 
-def set_font_role(role: ImFontRole, font: ImFont) -> None:
-    """ImGui::SetFontRole (extensions/Typography/imgui_font_roles.h)"""
-
-def clear_font_roles() -> None:
-    """ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)"""
-
 def get_font(role: ImFontRole) -> ImFont | None:
     """ImGui::GetFont (extensions/Typography/imgui_font_roles.h)"""
 
@@ -802,6 +796,10 @@ def load_fonts(size: float | None = None) -> bool:
     """ImGee's Roboto fonts -- bold, italic, bold-italic, monospace -- loaded into the current window's font atlas
     and set as its font roles, at `size` pixels (None: the current font size). False if a font file is missing.
     Also done automatically by the first imgee call in a frame, in a window that has no font roles."""
+def set_font_role(role: ImFontRole, font: ImFont) -> None:
+    """ImGui::SetFontRole (extensions/Typography/imgui_font_roles.h)"""
+def clear_font_roles() -> None:
+    """ImGui::ClearFontRoles (extensions/Typography/imgui_font_roles.h)"""
 def live_contexts() -> int:
     """Diagnostic: the number of ImGui contexts imgee keeps state for."""
 def end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None:
