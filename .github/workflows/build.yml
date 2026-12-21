@@ -1,12 +1,14 @@
 # Build the wheels with cibuildwheel (configured in pyproject.toml), which also installs each one with the
 # imgui-bundle release it is pinned to and draws with it (headless). Windows is MSVC, as imgui-bundle's wheel there
-# is; Linux is built in the manylinux_2_28 container, as its Linux wheel is. Publishes nothing.
+# is; Linux is built in the manylinux_2_28 container, as its Linux wheel is. Publishes nothing (release.yml does).
 name: build
 
 on:
   push:
+    branches: ["**"]                                    # (not tags: release.yml builds those, through workflow_call)
   pull_request:
   workflow_dispatch:
+  workflow_call:                                      # release.yml: the same build, then it publishes the wheels
 
 permissions:
   contents: read
