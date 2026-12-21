@@ -42,8 +42,8 @@ Function names follow Python conventions (`ImGui::Knob` is `imgee.knob`) using s
 
 ## Versions
 
-imgee's version is the ImGee version it contains: 1.7.1 is ImGee 1.7.1. A rebuild, for example for a new
-imgui-bundle, is 1.7.1.post1, 1.7.1.post2 and so on.
+This imgee's version matches the C++ ImGee version it contains: These imgee python bindings v1.7.1 is C++ ImGee 1.7.1.
+A rebuild, for example for a new imgui-bundle, is 1.7.1.post1, 1.7.1.post2 and so on.
 
 ## How it works
 
