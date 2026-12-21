@@ -1,16 +1,49 @@
 # imgee
 
-[ImGee](https://github.com/slgoldberg/ImGee) widgets for Python, drawing in
-[imgui-bundle](https://github.com/pthom/imgui_bundle) windows.
+Python bindings for [ImGee](https://github.com/slgoldberg/ImGee), Steven L. Goldberg's collection of
+[Dear ImGui](https://github.com/ocornut/imgui) widgets and extensions: rotary knobs, toggle switches,
+mouse-wheel sliders with reset, badges and pills, timed tooltips, Markdown, a document viewer, themes and more.
+It draws in [imgui-bundle](https://github.com/pthom/imgui_bundle) windows.
 
+```
+pip install imgee
+```
 ```python
-from imgui_bundle import imgui
+from imgui_bundle import imgui, immapp
 import imgee
 
-changed, gain = imgee.slider("Gain", gain, 0.0, 1.0, v_default=0.5)
+gain = 0.5
+
+def gui():
+    global gain
+    _, gain = imgee.knob("Gain", gain, 0.0, 1.0, v_default=0.5)   # double-click to reset
+    imgee.markdown.text("**Bold**, *italic* and `code`")
+
+immapp.run(gui, window_title="imgee")
 ```
 
-Experimental: a minimal standalone build, to prove that it works on every platform. Not published.
+## About this package
+
+This is not an official ImGee release. It is published by Peter Buckner, as part of
+[XPPython3](https://xppython3.rtfd.io) (Python plugins for the X-Plane flight simulator), with Steven Goldberg's
+permission. Report problems with the Python package at https://github.com/pbuckner/py-imgee/issues, and
+problems with the widgets themselves at https://github.com/slgoldberg/ImGee.
+
+Function names follow Python conventions (`ImGui::Knob` is `imgee.knob`), and value widgets return
+`(changed, value)`, as imgui-bundle's widgets do. See the [API documentation](https://xppython3.readthedocs.io/en/latest/development/modules/imgee.html).
+
+## Requirements
+
+* Python 3.12
+* imgui-bundle **1.93.101** exactly. pip installs it. Each imgee release is built for one imgui-bundle release,
+  and will not load with another.
+* Windows x64; Linux x64 (glibc 2.28 or later); macOS 14 or later on Apple Silicon.
+  On Windows, the Microsoft Visual C++ Redistributable, which imgui-bundle needs too.
+
+## Versions
+
+imgee's version is the ImGee version it contains: 1.7.1 is ImGee 1.7.1. A rebuild, for example for a new
+imgui-bundle, is 1.7.1.post1, 1.7.1.post2 and so on.
 
 ## How it works
 

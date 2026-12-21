@@ -13,6 +13,12 @@ license = "MIT AND BSD-3-Clause AND Zlib AND OFL-1.1 AND Apache-2.0"
 license-files = ["LICENSE", "licenses/*.txt", "src/imgee/fonts/LICENSE-*.txt"]
 dependencies = ["imgui-bundle==1.93.101"]                      # exactly: see CMakeLists.txt
 
+[project.urls]
+Documentation = "https://xppython3.readthedocs.io/en/latest/development/modules/imgee.html"
+Source = "https://github.com/pbuckner/py-imgee"
+Issues = "https://github.com/pbuckner/py-imgee/issues"
+ImGee = "https://github.com/slgoldberg/ImGee"
+
 [tool.scikit-build]
 minimum-version = "0.11"
 wheel.packages = ["src/imgee"]
