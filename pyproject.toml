@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "imgee"
-version = "1.7.1.dev3"
+version = "1.7.1.0"                                           # ImGee 1.7.1, build 0 (README, "Versions")
 description = "ImGee widgets for Python, on top of imgui-bundle"
 readme = "README.md"
 requires-python = "==3.12.*"
