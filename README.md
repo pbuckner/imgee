@@ -56,7 +56,7 @@ with **one** imgui-bundle release, and these must match it:
 | | set in |
 |---|---|
 | imgui-bundle release | `pyproject.toml` (`dependencies`), `CMakeLists.txt` (`IMGEE_BUNDLE_VERSION`) |
-| ImGui commit | `CMakeLists.txt` (`IMGUI_COMMIT`) |
+| ImGui commit | the `external/imgui` submodule |
 | nanobind internals version | `pyproject.toml` (`requires`) |
 | ImGui configuration | `cpp/imgee_imgui_config.h` |
 | compiler family | MSVC or clang-cl on Windows, not MinGW |
@@ -65,12 +65,29 @@ With any other release, `import imgee` raises `ImportError`.
 
 ## Build and test
 
+Clone with the submodules (`external/ImGee`, `external/imgui`): `git clone --recursive`, or afterwards
+`git submodule update --init`.
+
     python3.12 -m pip wheel . --no-deps -w dist
     python3.12 -m pip install pytest dist/*.whl
     python3.12 -m pytest -v -rA
 
 `.github/workflows/build.yml` builds and tests the release wheels, with cibuildwheel: Windows x64, Linux x64
 (manylinux_2_28) and macOS arm64 (14 or later).
+
+## Updating the bindings
+
+`gen/gen_imgee.py` generates `cpp/generated_imgee.cpp` and the stubs in `src/imgee/` from ImGee's headers
+(`external/ImGee`). Every decision about the Python API is in `gen/policy.py`; `cpp/hand.cpp` has the functions bound
+by hand. For a new ImGee: move the submodule to its release tag, then
+
+    python3 -m venv /tmp/imgee-gen && /tmp/imgee-gen/bin/pip install libclang
+    cd gen && /tmp/imgee-gen/bin/python gen_imgee.py review     # API_REVIEW.md: anything new that needs a decision
+    /tmp/imgee-gen/bin/python gen_imgee.py generate             # C++ and stubs
+
+then build and test (above), and run `gen/tools/stub_check.py` and `gen/tools/smoke_test.py` with that wheel
+installed. The documentation is XPPython3's; `IMGEE_DOCS_DIR=<XPPython3>/docs/source/development/modules
+python3 gen/docs/check.py` checks it against the stubs.
 
 ## Licences
 

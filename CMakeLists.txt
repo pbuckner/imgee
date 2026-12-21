@@ -1,13 +1,14 @@
 cmake_minimum_required(VERSION 3.18...3.31)
 project(imgee LANGUAGES CXX)
 
-# These three move together. The wheel works with exactly one imgui-bundle release, so for a new one:
+# The sources: git submodules, at pinned commits (git submodule update --init).
+#   external/ImGee   slgoldberg/ImGee (a release tag, e.g. v1.7.1)
+#   external/imgui   pthom/imgui: the commit imgui-bundle's release has as its external/imgui/imgui submodule
+# These move together. The wheel works with exactly one imgui-bundle release, so for a new one:
 #   * IMGEE_BUNDLE_VERSION: the release (and `dependencies` in pyproject.toml)
-#   * IMGUI_COMMIT:         its external/imgui/imgui submodule
+#   * external/imgui:       its ImGui commit
 #   * nanobind in pyproject.toml: one with the same NB_INTERNALS_VERSION as the wheel (the tests check)
 set(IMGEE_BUNDLE_VERSION 1.93.101)
-set(IMGUI_COMMIT 3956d8a2d8cc88907aa213080fe9c02a0f31ffed)     # pthom/imgui, ImGui 1.93.1
-set(IMGEE_COMMIT 60e5ecfa8f8e4b455bbe5185f91299ea385e9dff)     # slgoldberg/ImGee v1.7.1
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,11 +23,11 @@ endif()
 find_package(Python 3.12 REQUIRED COMPONENTS Interpreter Development.Module)
 find_package(nanobind CONFIG REQUIRED)
 
-# To build from local checkouts: -DFETCHCONTENT_SOURCE_DIR_IMGUI=... -DFETCHCONTENT_SOURCE_DIR_IMGEE_CPP=...
-include(FetchContent)
-FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/pthom/imgui.git GIT_TAG ${IMGUI_COMMIT})
-FetchContent_Declare(imgee_cpp GIT_REPOSITORY https://github.com/slgoldberg/ImGee.git GIT_TAG ${IMGEE_COMMIT})
-FetchContent_MakeAvailable(imgui imgee_cpp)
+set(imgui_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui)
+set(imgee_cpp_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/ImGee)
+if(NOT EXISTS ${imgui_SOURCE_DIR}/imgui.cpp OR NOT EXISTS ${imgee_cpp_SOURCE_DIR}/imgee.h)
+    message(FATAL_ERROR "external/imgui or external/ImGee is empty: git submodule update --init")
+endif()
 
 # NB_STATIC, and no NB_DOMAIN: imgee has to join imgui_bundle's (default) nanobind domain.
 nanobind_add_module(_imgee NB_STATIC

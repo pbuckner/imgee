@@ -1,0 +1,6 @@
+[submodule "external/ImGee"]
+	path = external/ImGee
+	url = https://github.com/slgoldberg/ImGee.git
+[submodule "external/imgui"]
+	path = external/imgui
+	url = https://github.com/pthom/imgui.git

@@ -24,6 +24,8 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-15]     # x64, x64, arm64
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true                                # external/ImGee, external/imgui
       - name: Build and test the wheel
         uses: pypa/cibuildwheel@v4.4.0
         with:
