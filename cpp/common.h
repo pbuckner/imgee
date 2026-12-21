@@ -100,4 +100,9 @@ namespace pgee {
 
     PyObject* imgui_module();                                 // XPPython3's imgui (borrowed)
     size_t live_context_count();                              // contexts with ImGee state (diagnostic)
+
+    // ImGee's Roboto fonts (bold, italic, bold-italic, mono) as the current context's font roles. The folder is set
+    // once, from Python (imgee.FONT_DIR). size <= 0: the style's current font size. False if a file is missing.
+    void set_font_dir(const std::string& dir);
+    bool load_fonts(float size);
 }

@@ -220,9 +220,12 @@ typedef std::array<ImFont*, (size_t)ImGui::ImFontRole::Count> RoleTable;
 static std::map<ImGuiContext*, RoleTable> g_roles;
 static ImGuiContext* g_last_ctx = nullptr;
 static std::set<ImGuiContext*> g_hooked;           // contexts with our shutdown hook
+static std::set<ImGuiContext*> g_fonts_decided;    // contexts whose fonts need no more thought: see auto_fonts()
+static std::string g_font_dir;                     // imgee.FONT_DIR
 
 static void forget_context_fonts(ImGuiContext* ctx) {
     g_roles.erase(ctx);
+    g_fonts_decided.erase(ctx);
     if (ctx == g_last_ctx) {
         for (size_t i = 0; i < (size_t)ImGui::ImFontRole::Count; i++)
             ImGui::Detail::GetFontRoleSlot((ImGui::ImFontRole)i) = nullptr;
@@ -315,11 +318,47 @@ static ImGuiContext* bundle_context() {
     return c.is_none() ? nullptr : nb::cast<ImGuiContext*>(c);
 }
 
+// ---- ImGee's own fonts ---------------------------------------------------------------------------------
+// Without font roles, Markdown shows **bold** in the body font and *italic* greyed out. So the first imgee call made
+// inside a frame, in a window (context) with no font role at all, loads ImGee's Roboto set (load_fonts). A window
+// that sets its own roles before its first frame (xp_imgui's do) is left alone.
+
+void pgee::set_font_dir(const std::string& dir) { g_font_dir = dir; }
+
+bool pgee::load_fonts(float size) {
+    ImGuiContext* ctx = ImGui::GetCurrentContext();
+    if (!ctx || g_font_dir.empty()) return false;
+    g_fonts_decided.insert(ctx);
+    if (size <= 0.0f) size = ImGui::GetStyle().FontSizeBase > 0.0f ? ImGui::GetStyle().FontSizeBase : 16.0f;
+    using R = ImGui::ImFontRole;
+    const std::pair<R, const char*> fonts[] = {{R::Bold, "Roboto-Bold.ttf"}, {R::Italic, "Roboto-Italic.ttf"},
+                                               {R::BoldItalic, "Roboto-BoldItalic.ttf"},
+                                               {R::Monospace, "RobotoMono-Regular.ttf"}};
+    bool all = true;
+    for (const auto& f : fonts) {
+        std::string path = g_font_dir + "/" + f.second;
+        FILE* fp = fopen(path.c_str(), "rb");                // (a missing file would be an ImGui error)
+        if (!fp) { all = false; continue; }
+        fclose(fp);
+        ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(path.c_str(), size);
+        if (font) ImGui::Detail::GetFontRoleSlot(f.first) = font;
+        else all = false;
+    }
+    return all;
+}
+
+static void auto_fonts(ImGuiContext* ctx) {
+    if (g_fonts_decided.count(ctx)) return;
+    for (size_t i = 0; i < (size_t)ImGui::ImFontRole::Count; i++)
+        if (ImGui::Detail::GetFontRoleSlot((ImGui::ImFontRole)i)) { g_fonts_decided.insert(ctx); return; }
+    if (ctx->WithinFrameScope) pgee::load_fonts(0.0f);     // (outside a frame: maybe the host is setting fonts up)
+}
+
 void pgee::enter() {
     ImGuiContext* ctx = bundle_context();
     ImGui::SetCurrentContext(ctx);
     if (!ctx) { PyErr_SetString(PyExc_RuntimeError, "imgee: no current ImGui context"); throw PyError(); }      // first: g_last_ctx may be null too
-    if (ctx == g_last_ctx) { sync_markdown_fonts(); return; }
+    if (ctx == g_last_ctx) { auto_fonts(ctx); sync_markdown_fonts(); return; }
     if (g_hooked.insert(ctx).second) {
         ImGuiContextHook hook;
         hook.Type = ImGuiContextHookType_Shutdown;
@@ -333,6 +372,7 @@ void pgee::enter() {
     for (size_t i = 0; i < cur.size(); i++)
         ImGui::Detail::GetFontRoleSlot((ImGui::ImFontRole)i) = (it != g_roles.end()) ? it->second[i] : nullptr;
     g_last_ctx = ctx;
+    auto_fonts(ctx);
     sync_markdown_fonts();
 }
 

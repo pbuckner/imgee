@@ -28,6 +28,7 @@ sys.modules[f"{__name__}.md"] = _m.markdown
 
 # ImGee's Roboto set, for imgee.set_font_role() and io.fonts.add_font_from_file_ttf()
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+_m._set_font_dir(FONT_DIR)
 
 from . import themes  # noqa: E402  (a Python additions: THEME_NAMES, apply_theme, SharedTheme)
 

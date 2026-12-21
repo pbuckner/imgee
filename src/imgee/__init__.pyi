@@ -798,6 +798,10 @@ def unregister_memory_image(name: str) -> None: ...
 def has_memory_image(name: str) -> bool: ...
 def image(name: str, size: ImVec2Like | None = None) -> bool:
     """imgui.image() of a registered memory image; False if `name` is not registered."""
+def load_fonts(size: float | None = None) -> bool:
+    """ImGee's Roboto fonts -- bold, italic, bold-italic, monospace -- loaded into the current window's font atlas
+    and set as its font roles, at `size` pixels (None: the current font size). False if a font file is missing.
+    Also done automatically by the first imgee call in a frame, in a window that has no font roles."""
 def live_contexts() -> int:
     """Diagnostic: the number of ImGui contexts imgee keeps state for."""
 def end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None:

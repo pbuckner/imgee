@@ -224,6 +224,35 @@ def test_markdown_does_not_download(ctx, web):
     assert requested == []
 
 
+def font_role_names():
+    """The current context's fonts for Markdown's styles (what get_font() falls back to, where a role is unset)."""
+    R = imgee.ImFontRole
+    return {r: imgee.get_font(getattr(R, r)).get_debug_name() for r in ("bold", "italic", "bold_italic", "monospace")}
+
+
+ROBOTO = {"bold": "Roboto-Bold.ttf", "italic": "Roboto-Italic.ttf", "bold_italic": "Roboto-BoldItalic.ttf",
+          "monospace": "RobotoMono-Regular.ttf"}
+
+
+def test_fonts_automatic(ctx):
+    """A plain imgui_bundle window: the first imgee call in a frame loads ImGee's fonts (else *italic* is grey)."""
+    assert frame(lambda: (imgee.markdown.text("*italic*"), font_role_names())[1])[0] == ROBOTO
+
+
+def test_fonts_set_by_the_host_are_kept(ctx):
+    """A host that sets its own roles before the first frame (as xp_imgui's windows do) is left alone."""
+    mine = imgui.get_io().fonts.add_font_from_file_ttf(os.path.join(imgee.FONT_DIR, "Roboto-Medium.ttf"), 16)
+    imgee.set_font_role(imgee.ImFontRole.bold, mine)
+    names = frame(lambda: (imgee.markdown.text("**bold**"), font_role_names())[1])[0]
+    assert names["bold"] == "Roboto-Medium.ttf" and names["italic"] != "Roboto-Italic.ttf"
+
+
+def test_load_fonts(ctx):
+    assert imgee.load_fonts(20) is True
+    assert font_role_names() == ROBOTO
+    assert imgee.get_font(imgee.ImFontRole.italic).legacy_size == 20
+
+
 def test_error_becomes_exception():
     imgui.set_current_context(None)
     with pytest.raises(RuntimeError, match="no current ImGui context"):

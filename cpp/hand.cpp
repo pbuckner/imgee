@@ -5,6 +5,7 @@
 //       Markdown ![alt](name), <icon name> and icon=name on badges and pills draw images registered
 //       here. (document_viewer() also loads images from files and the web: see document images.)
 //   imgee.live_contexts()      diagnostic: ImGui contexts ImGee keeps state for
+//   imgee.load_fonts(size)     ImGee's Roboto fonts as the window's font roles (also automatic: runtime.cpp)
 //
 // Images: xp_imgui's renderers service ImGui's managed textures, giving each its id when it uploads it
 // (the next frame). Each window (ImGui context) gets its own copy of a registered image, as each has
@@ -201,6 +202,14 @@ void pgee_bind_hand(nb::module_& m) {
         return true;
     }, nb::arg("name"), nb::arg("size").none() = nb::none(),
        "image(name, size=None) -> bool: imgui.image() of a registered memory image (False if not registered).");
+    m.def("load_fonts", [](std::optional<float> size) {
+        pgee::enter_nb();
+        return pgee::load_fonts(size ? *size : 0.0f);
+    }, nb::arg("size").none() = nb::none(),
+       "load_fonts(size=None) -> bool: ImGee's Roboto fonts -- bold, italic, bold-italic, monospace -- loaded into\n"
+       "the current window's font atlas and set as its font roles, at `size` pixels (None: the current font size).\n"
+       "False if a font file is missing.");
+    m.def("_set_font_dir", [](const std::string& dir) { pgee::set_font_dir(dir); }, nb::arg("dir"));
     m.def("live_contexts", []() { return pgee::live_context_count(); },
           "Diagnostic: the number of ImGui contexts imgee currently keeps state for.");
 
