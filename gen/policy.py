@@ -479,6 +479,8 @@ NO_CONTEXT = [
     r"^ImGui::TimedTooltip::(Set|Get)\w*(FontScalePolicy)$", r"^ImGui::Register\w+$", r"^ImGui::Markdown::Register\w+$",
     r"^ImGui::(MakeMarkdownHeadingSlug|ParseMarkdownToc|NormalizeIconName|IsVectorIcon)$",
     r"^ImGui::(OpenURL|OpenDocument)$", r"^ImGui::(Set|Get)MouseWheelAutoDefeat$",
+    # process-wide tooltip config, and plain arithmetic on a state object: usable before any window exists (2026-12-21)
+    r"^ImGui::TimedTooltip::(GetConfig|GetCurrentTooltipConfig)$", r"^ImGui::(Set|Step|Reset)ViewportZoom$",
 ]
 
 # Submodules (C++ sub-namespaces) and their docstrings.

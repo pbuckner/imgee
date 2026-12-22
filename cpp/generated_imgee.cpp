@@ -116,7 +116,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
     },
         "ImGui::IsMarkdownLightboxOpen (extensions/Markdown/imgui_markdown.h)");
     m.def("set_viewport_zoom", [](ImGui::ZoomableViewportState& a_state, float a_target_zoom) {
-        pgee::enter_nb();
         auto&& r = static_cast<bool (*)(ImGui::ZoomableViewportState &, float)>(&ImGui::SetViewportZoom)(a_state, a_target_zoom);
         return r;
     },
@@ -124,7 +123,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("target_zoom"),
         "ImGui::SetViewportZoom (extensions/Viewport/imgui_zoomable_viewport.h)");
     m.def("step_viewport_zoom", [](ImGui::ZoomableViewportState& a_state, float a_delta) {
-        pgee::enter_nb();
         auto&& r = static_cast<bool (*)(ImGui::ZoomableViewportState &, float)>(&ImGui::StepViewportZoom)(a_state, a_delta);
         return r;
     },
@@ -132,7 +130,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("delta"),
         "ImGui::StepViewportZoom (extensions/Viewport/imgui_zoomable_viewport.h)");
     m.def("reset_viewport_zoom", [](ImGui::ZoomableViewportState& a_state, bool a_allow_undo_toggle) {
-        pgee::enter_nb();
         auto&& r = static_cast<bool (*)(ImGui::ZoomableViewportState &, bool)>(&ImGui::ResetViewportZoom)(a_state, a_allow_undo_toggle);
         return r;
     },
@@ -1557,13 +1554,11 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("policy"),
         "ImGui::TimedTooltip::SetFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("get_current_tooltip_config", []() {
-        pgee::enter_nb();
         auto&& r = static_cast<const ImGui::TimedTooltip::TooltipConfig & (*)()>(&ImGui::TimedTooltip::GetCurrentTooltipConfig)();
         return ImGui::TimedTooltip::TooltipConfig(r);
     },
         "ImGui::TimedTooltip::GetCurrentTooltipConfig (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("get_config", []() {
-        pgee::enter_nb();
         auto&& r = static_cast<ImGui::TimedTooltip::TooltipConfig (*)()>(&ImGui::TimedTooltip::GetConfig)();
         return r;
     },

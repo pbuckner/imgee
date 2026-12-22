@@ -264,6 +264,19 @@ def test_load_fonts(ctx):
     assert imgee.get_font(imgee.ImFontRole.italic).legacy_size == 20
 
 
+def test_no_window_needed():
+    """Process-wide settings and state objects work before any ImGui context exists (e.g. in a plugin's start)."""
+    imgui.set_current_context(None)
+    config = imgee.timed_tooltip.get_config()
+    config.hover_delay_cycles = 7
+    imgee.timed_tooltip.set_default_tooltip_config(config)
+    assert imgee.timed_tooltip.get_current_tooltip_config().hover_delay_cycles == 7
+    imgee.timed_tooltip.set_default_tooltip_config(None)
+    state = imgee.ZoomableViewportState()
+    assert imgee.set_viewport_zoom(state, 1.5) and imgee.step_viewport_zoom(state, 0.25)
+    assert imgee.reset_viewport_zoom(state)
+
+
 def test_error_becomes_exception():
     imgui.set_current_context(None)
     with pytest.raises(RuntimeError, match="no current ImGui context"):
