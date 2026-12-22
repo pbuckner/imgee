@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The pages are XPPython3's (docs/source/development/modules/imgee*.rst): say where with IMGEE_DOCS_DIR.
 DOCS = os.environ.get("IMGEE_DOCS_DIR", "")
 STUBS = os.path.abspath(os.path.join(HERE, "..", "..", "src", "imgee"))
-ROOT = os.environ.get("IMGEE_DOCS_MODULE", "xp_imgui.imgee")       # the pages' py:currentmodule (imgee, once moved)
+ROOT = os.environ.get("IMGEE_DOCS_MODULE", "imgee")                # the pages' py:module / py:currentmodule
 
 # Bound but deliberately not documented (user decisions): not reported as missing.
 UNDOCUMENTED = {
