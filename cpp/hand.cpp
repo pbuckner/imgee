@@ -14,6 +14,7 @@
 #include "generated_icon_names.h"   // kImGeeVectorIconNames (gen_imgee.py, from ImGui::IsVectorIcon)
 
 #include <memory>
+#include <type_traits>
 
 namespace TT = ImGui::TimedTooltip;
 
@@ -266,6 +267,43 @@ static void remember_open(nb::handle str_id, ImGuiID hid, bool open) {
 // The tooltip set with set_default_tooltip_config(): ImGee keeps the pointer, so the binding owns it.
 static std::unique_ptr<TT::TooltipConfig> g_default_tooltip_config;
 
+// Host hooks: Python callables behind ImGee's plain C pointers without userData (bool(*)() / float(*)()), queried
+// by ImGee while a window draws -- the host (XPPython3) answers for the window being drawn: VR laser wand, window
+// being moved. Process-wide; leaked on purpose (never destroyed after Python finalizes). A callable that raises
+// is reported, and the hook answers false / 0.0.
+struct HostHook {
+    nb::object* fn = nullptr;
+    const char* where;
+    explicit HostHook(const char* w) : where(w) {}
+    template <class R> R call() {
+        if (!fn || !fn->is_valid() || !Py_IsInitialized()) return R(0);
+        nb::gil_scoped_acquire gil;
+        try {
+            nb::object r = (*fn)();
+            if constexpr (std::is_same_v<R, bool>) return PyObject_IsTrue(r.ptr()) == 1;
+            else return nb::cast<R>(r);
+        } catch (nb::python_error& e) {
+            e.restore();
+            pgee::report_callback_error(where);
+        } catch (const std::exception& e) {
+            pgee::log((std::string("[imgee ") + where + "] " + e.what()).c_str());
+        }
+        PyErr_Clear();
+        return R(0);
+    }
+    void set(std::optional<nb::callable> f) {        // the caller then sets ImGee's pointer (or nullptr)
+        if (!fn) fn = new nb::object();
+        *fn = f ? nb::object(*f) : nb::object();
+    }
+    nb::object get(bool registered) const { return (registered && fn && fn->is_valid()) ? *fn : nb::none(); }
+};
+static HostHook g_hoverless("host hoverless pointer callback");
+static HostHook g_moving("host window moving callback");
+static HostHook g_wheel_interval("discrete wheel min interval callback");
+static bool hoverless_trampoline() { return g_hoverless.call<bool>(); }
+static bool moving_trampoline() { return g_moving.call<bool>(); }
+static float wheel_interval_trampoline() { return g_wheel_interval.call<float>(); }
+
 void pgee_bind_hand(nb::module_& m) {
     ImGui::SetNamedTextureResolver(&resolve_named);
     ImGui::SetDefaultMarkdownImageCallback(&image_callback);    // replaces ImGee's disk/network image service
@@ -345,35 +383,65 @@ void pgee_bind_hand(nb::module_& m) {
     // (ImGee resets the dialog). C++'s result is dropped: filepath is written only when a file is picked, which
     // also closes the dialog -- else it is None (not open, still open, or canceled).
     m.def("open_file_dialog", [](const std::string& title, nb::handle is_open_arg, const std::string& starting_dir,
-                                 nb::handle extensions_arg, const std::string& confirm_label) {
+                                 nb::handle extensions_arg, const std::string& confirm_label,
+                                 bool restrict_to_starting_dir) {
         std::optional<std::string> extensions = pgee::str_or_seq(extensions_arg, ";");
         pgee::enter_nb();
         bool is_open = static_cast<bool>(nb::bool_(is_open_arg));
         std::string path;
         ImGui::OpenFileDialog(title.c_str(), &is_open, &path, starting_dir.c_str(),
-                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str());
+                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str(),
+                              restrict_to_starting_dir);
         return nb::make_tuple(is_open, path.empty() ? nb::object(nb::none()) : nb::object(nb::str(path.c_str())));
     }, nb::arg("title"), nb::arg("is_open"), nb::arg("starting_dir") = ".", nb::arg("extensions").none() = nb::none(),
-       nb::arg("confirm_label") = "Open",
-       "open_file_dialog(title, is_open, starting_dir='.', extensions=None, confirm_label='Open') -> (is_open, filepath):\n"
+       nb::arg("confirm_label") = "Open", nb::arg("restrict_to_starting_dir") = false,
+       "open_file_dialog(title, is_open, starting_dir='.', extensions=None, confirm_label='Open',\n"
+       "restrict_to_starting_dir=False) -> (is_open, filepath):\n"
        "call every frame with your flag; (True, None) while open, (False, path) when a file is picked, else (False, None).");
     m.def("save_file_dialog", [](const std::string& title, nb::handle is_open_arg, const std::string& starting_dir,
                                  const std::string& default_filename, nb::handle extensions_arg,
-                                 const std::string& confirm_label) {
+                                 const std::string& confirm_label, bool restrict_to_starting_dir) {
         std::optional<std::string> extensions = pgee::str_or_seq(extensions_arg, ";");
         pgee::enter_nb();
         bool is_open = static_cast<bool>(nb::bool_(is_open_arg));
         std::string path;
         ImGui::SaveFileDialog(title.c_str(), &is_open, &path, starting_dir.c_str(), default_filename.c_str(),
-                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str());
+                              extensions ? extensions->c_str() : nullptr, confirm_label.c_str(),
+                              restrict_to_starting_dir);
         return nb::make_tuple(is_open, path.empty() ? nb::object(nb::none()) : nb::object(nb::str(path.c_str())));
     }, nb::arg("title"), nb::arg("is_open"), nb::arg("starting_dir") = ".", nb::arg("default_filename") = "",
        nb::arg("extensions").none() = nb::none(), nb::arg("confirm_label") = "Save",
-       "save_file_dialog(title, is_open, starting_dir='.', default_filename='', extensions=None, confirm_label='Save') ->\n"
+       nb::arg("restrict_to_starting_dir") = false,
+       "save_file_dialog(title, is_open, starting_dir='.', default_filename='', extensions=None, confirm_label='Save',\n"
+       "restrict_to_starting_dir=False) ->\n"
        "(is_open, filepath): as open_file_dialog.");
 
     // One text link for Python: Dear ImGui's TextLink (ImGee's TextLink is TextUnformatted with a hand
     // cursor; ExternalTextLink adds an icon). The url opens through pgee::open_url, like every link.
+    m.def("set_discrete_wheel_min_interval_callback", [](std::optional<nb::callable> fn) {
+        ImGui::SetDiscreteWheelMinIntervalCallback(nullptr);
+        g_wheel_interval.set(fn);
+        if (fn) ImGui::SetDiscreteWheelMinIntervalCallback(&wheel_interval_trampoline);
+    }, nb::arg("fn").none(),
+       "set_discrete_wheel_min_interval_callback(fn) -> None: fn() -> float, the minimum seconds between steps of\n"
+       "choice controls for the window being drawn, used while set_discrete_wheel_min_interval() is automatic (< 0).\n"
+       "None unregisters it.");
+    m.def("get_discrete_wheel_min_interval_callback", []() {
+        return g_wheel_interval.get(ImGui::GetDiscreteWheelMinIntervalCallback() == &wheel_interval_trampoline);
+    }, "get_discrete_wheel_min_interval_callback() -> Callable[[], float] | None: the callable registered, or None.");
+
+    // The default popup anchor gap: ImGee's FLT_MAX ("flush") is None, as anchor_gap_y elsewhere. No context needed.
+    m.def("get_default_popup_anchor_gap", []() -> std::optional<float> {
+        float g = ImGui::GetDefaultPopupAnchorGap();
+        return g == FLT_MAX ? std::nullopt : std::optional<float>(g);
+    }, "get_default_popup_anchor_gap() -> float | None: the vertical gap in pixels between an item and its anchored\n"
+       "popup, used when none is given; None: flush.");
+    m.def("set_default_popup_anchor_gap", [](std::optional<float> gap_y) {
+        ImGui::SetDefaultPopupAnchorGap(gap_y ? *gap_y : FLT_MAX);
+    }, nb::arg("gap_y").none(),
+       "set_default_popup_anchor_gap(gap_y) -> None: the default vertical gap in pixels between an item and its\n"
+       "anchored popup (None: flush).");
+
     m.def("text_link", [](const std::string& label, std::optional<std::string> url,
                           std::optional<pgee::Color> color, bool external) {
         pgee::enter_nb();
@@ -478,6 +546,32 @@ void pgee_bind_hand(nb::module_& m) {
         if (!g_default_tooltip_config) return nb::none();
         return nb::cast(TT::TooltipConfig(*g_default_tooltip_config));
     }, "ImGui::TimedTooltip::GetDefaultTooltipConfig: a copy of the config set_default_tooltip_config() set, or None.");
+
+    // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
+    tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {
+        TT::SetHostHoverlessPointerCallback(nullptr);
+        g_hoverless.set(fn);
+        if (fn) TT::SetHostHoverlessPointerCallback(&hoverless_trampoline);
+    }, nb::arg("fn").none(),
+       "ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() -> bool, True while the pointer cannot hover (a VR\n"
+       "laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it.");
+    tt.def("get_host_hoverless_pointer_callback", []() {
+        return g_hoverless.get(TT::GetHostHoverlessPointerCallback() == &hoverless_trampoline);
+    }, "The callable set_host_hoverless_pointer_callback() registered, or None.");
+    tt.def("is_host_hoverless_pointer", []() { return TT::IsHostHoverlessPointer(); },
+       "ImGui::TimedTooltip::IsHostHoverlessPointer: True when a callback is registered and returns True.");
+    tt.def("set_host_window_moving_callback", [](std::optional<nb::callable> fn) {
+        TT::SetHostWindowMovingCallback(nullptr);
+        g_moving.set(fn);
+        if (fn) TT::SetHostWindowMovingCallback(&moving_trampoline);
+    }, nb::arg("fn").none(),
+       "ImGui::TimedTooltip::SetHostWindowMovingCallback: fn() -> bool, True while the window being drawn is moved or\n"
+       "resized: tooltips close and none opens. None unregisters it.");
+    tt.def("get_host_window_moving_callback", []() {
+        return g_moving.get(TT::GetHostWindowMovingCallback() == &moving_trampoline);
+    }, "The callable set_host_window_moving_callback() registered, or None.");
+    tt.def("is_host_window_moving", []() { return TT::IsHostWindowMoving(); },
+       "ImGui::TimedTooltip::IsHostWindowMoving: True when a callback is registered and returns True.");
 }
 
 // Types the generated bindings return: bound before them (runtime.cpp, pgee_create).

@@ -35,10 +35,8 @@ FNPTR = "takes a C function pointer (no Python callback support planned)"
 EXCLUDE = {
     # -- host integration
     "ImGui::SetNamedTextureResolver": HOST,
-    "ImGui::TimedTooltip::GetHostWindowMovingCallbackRef": HOST,
-    "ImGui::TimedTooltip::SetHostWindowMovingCallback": HOST,
-    "ImGui::TimedTooltip::GetHostWindowMovingCallback": HOST,
-    "ImGui::TimedTooltip::IsHostWindowMoving": HOST,
+    "ImGui::TimedTooltip::GetHostWindowMovingCallbackRef": "internal: storage of the window-moving callback",
+    "ImGui::TimedTooltip::GetHostHoverlessPointerCallbackRef": "internal: storage of the hoverless-pointer callback",
     # -- tooltip internals
     "ImGui::TimedTooltip::GetTooltipStateMap": INTERNAL,
     "ImGui::TimedTooltip::HandleTooltipClick": INTERNAL,
@@ -111,6 +109,7 @@ EXCLUDE = {
     "ImGui::EnsureTagFitsOnLine": INTERNAL,
     "ImGui::PreprocessMarkdownIconsAndShortcodes": INTERNAL,
     "ImGui::MeasureMarkdownLineWidth": INTERNAL,
+    "ImGui::MeasureMarkdownLineWidthImpl": INTERNAL,
     "ImGui::PreprocessMarkdownBlockquotesAndAlerts": INTERNAL,
     "ImGui::PreprocessMarkdownCenteredBlocks": INTERNAL,
     "ImGui::ResolveMarkdownConfigFonts": INTERNAL,
@@ -120,12 +119,10 @@ EXCLUDE = {
     "ImGui::GetCustomMarkdownTags": INTERNAL,
     "ImGui::ExpandInlineMarkdownEmphasisToTags": INTERNAL,
     # -- mouse wheel
-    "ImGui::SetDiscreteWheelMinIntervalCallback": FNPTR,
     # -- the host owns the default Markdown config (fonts from the window's roles, link/image handling)
     "ImGui::GetDefaultMarkdownConfig": HOST,
     "ImGui::SetDefaultMarkdownConfig": HOST,
     "ImGui::GetActiveMarkdownConfig": HOST,
-    "ImGui::GetDiscreteWheelMinIntervalCallback": FNPTR,
     # -- badge / pill take a registered image name as icon= (hand.cpp; user decision 2026-12-23)
     "ImGui::BadgeNamed": "merged into badge: icon=\"name\" (a registered image)",
     "ImGui::PillNamed": "merged into pill: icon=\"name\" (a registered image)",
@@ -350,6 +347,7 @@ PARAMS = {
     "ImGui::BeginStripMenu": {"name": "begin_menu", "rename": {"anchor_override": "anchor", "align_override": "align"},
                               "none": {"anchor_override": "ImGuiPopupAnchor", "align_override": "ImGuiPopupAlign"}},
     "ImGui::EndStripMenu": {"name": "end_menu"},
+    "ImGui::OpenPopupAtItem": {"none": {"anchor_gap_y": "float"}},    # None: C++ FLT_MAX = the global default (user 2026-12-24)
     "ImGui::IsMenuStripOpen": {"name": "is_menu_bar_open"},
     "ImGui::GetMenuStripLastPopupSize": {"name": "get_menu_bar_last_popup_size"},
     **{q: {"rename": {"md_config": "config_override"}} for q in (
@@ -442,6 +440,19 @@ HAND = {
     "ImGui::Pill": "as badge, without rounding (always round); replaces every Pill and PillNamed form",
     "ImGui::Kbd": "kbd(key_label, colors=None) over every Kbd form; None (or pair items None): the theme's key cap colors\n"
         "        (user 2026-12-23)",
+    "ImGui::TimedTooltip::SetHostHoverlessPointerCallback": "a Python callable behind ImGee's bool(*)() pointer (VR in\n"
+        "        X-Plane, user decision 2026-12-24); None unregisters",
+    "ImGui::TimedTooltip::GetHostHoverlessPointerCallback": "returns the Python callable, or None",
+    "ImGui::TimedTooltip::IsHostHoverlessPointer": "as set_host_hoverless_pointer_callback (bound with it)",
+    "ImGui::TimedTooltip::SetHostWindowMovingCallback": "as set_host_hoverless_pointer_callback (user 2026-12-24)",
+    "ImGui::TimedTooltip::GetHostWindowMovingCallback": "returns the Python callable, or None",
+    "ImGui::TimedTooltip::IsHostWindowMoving": "as set_host_window_moving_callback (bound with it)",
+    "ImGui::SetDiscreteWheelMinIntervalCallback": "a Python callable behind ImGee's float(*)() pointer (VR wand\n"
+        "        ratchet in X-Plane, user 2026-12-24); None unregisters",
+    "ImGui::GetDiscreteWheelMinIntervalCallback": "returns the Python callable, or None",
+    "ImGui::SetDefaultPopupAnchorGap": "gap_y=None stores ImGee's FLT_MAX (flush), as anchor_gap_y elsewhere (user\n"
+        "        2026-12-24)",
+    "ImGui::GetDefaultPopupAnchorGap": "FLT_MAX (flush) returns None",
     "ImGui::IconButton": "icon_button(label, icon_name, size=None, icon_on_right=False, tooltip=None, icon_color=None)\n"
         "        over IconButton (no visible text: \"##id\") and ButtonIcon (text + icon) (user decision 2026-12-23)",
 }
@@ -451,6 +462,11 @@ RETAIN_STRINGS = {
     "ImGui::SetDefaultResetButtonLabel": ["reset_label", "restore_label"],
     "ImGui::SetDefaultRestoreButtonLabel": ["restore_label"],
     "ImGui::SetDefaultPulldownCaret": ["down_caret", "up_caret"],
+}
+
+# Struct fields whose C++ sentinel reads and writes as None in Python: "Struct::field" -> the sentinel.
+NONE_FIELDS = {
+    "ImGui::MenuStripConfig::anchorGapY": "FLT_MAX",     # None: the global popup anchor gap (user 2026-12-24)
 }
 
 # Functions that need no current ImGui context (process-wide settings, registries, pure helpers).
@@ -464,6 +480,7 @@ NO_CONTEXT = [
     r"^ImGui::(OpenURL|OpenDocument)$", r"^ImGui::(Set|Get)MouseWheelAutoDefeat$",
     # process-wide tooltip config, and plain arithmetic on a state object: usable before any window exists (2026-12-21)
     r"^ImGui::TimedTooltip::(GetConfig|GetCurrentTooltipConfig)$", r"^ImGui::(Set|Step|Reset)ViewportZoom$",
+    r"^ImGui::(Set|Get)DefaultCheckboxScale$",                     # 1.7.2: process-wide default
 ]
 
 # Submodules (C++ sub-namespaces) and their docstrings.
@@ -491,6 +508,15 @@ STRUCT_NAMES = {"MenuStripConfig": "MenuBarConfig", "MenuStripState": "MenuBarSt
 # Stubs for what hand.cpp binds (module -> lines), merged into the generated .pyi files.
 HAND_STUBS = {
     "": '''
+def set_discrete_wheel_min_interval_callback(fn: Callable[[], float] | None) -> None:
+    """fn() returns the minimum seconds between steps of choice controls for the window being drawn (e.g. 0.4 for a
+    VR laser wand, 0 otherwise); used while set_discrete_wheel_min_interval() is automatic (< 0). None unregisters it."""
+def get_discrete_wheel_min_interval_callback() -> Callable[[], float] | None:
+    """The callable set_discrete_wheel_min_interval_callback() registered, or None."""
+def get_default_popup_anchor_gap() -> float | None:
+    """The vertical gap in pixels between an item and its anchored popup, used when none is given; None: flush."""
+def set_default_popup_anchor_gap(gap_y: float | None) -> None:
+    """Set the default vertical gap in pixels between an item and its anchored popup (None: flush)."""
 def register_memory_image(name: str, data: bytes) -> tuple[bool, int, int]:
     """Register PNG/JPEG/BMP/GIF/TGA bytes as `name` -> (ok, width, height). Usable as ![alt](name) in
     Markdown, icon=name on badges and pills, and with image(name)."""
@@ -515,10 +541,11 @@ def live_contexts() -> int:
     """Diagnostic: the number of ImGui contexts imgee keeps state for."""
 def end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None:
     """ImGui::EndZoomedViewport (extensions/Viewport/imgui_zoomable_viewport.h)."""
-def open_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", extensions: str | Sequence[str] | None = None, confirm_label: str = "Open") -> tuple[bool, str | None]:
+def open_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", extensions: str | Sequence[str] | None = None, confirm_label: str = "Open", restrict_to_starting_dir: bool = False) -> tuple[bool, str | None]:
     """A file chooser in the current window; call it every frame with your is_open flag (False: nothing drawn).
-    Returns (is_open, filepath): (True, None) while open; (False, path) when a file is picked; otherwise (False, None)."""
-def save_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", default_filename: str = "", extensions: str | Sequence[str] | None = None, confirm_label: str = "Save") -> tuple[bool, str | None]:
+    Returns (is_open, filepath): (True, None) while open; (False, path) when a file is picked; otherwise (False, None).
+    restrict_to_starting_dir: the user cannot browse above starting_dir."""
+def save_file_dialog(title: str, is_open: bool | int, starting_dir: str = ".", default_filename: str = "", extensions: str | Sequence[str] | None = None, confirm_label: str = "Save", restrict_to_starting_dir: bool = False) -> tuple[bool, str | None]:
     """As open_file_dialog, choosing a file name to save to."""
 class LinkClickResult:
     """What ImGee's link widgets return (button, small_button, menu_item, the markdown text links). Testing it
@@ -533,7 +560,7 @@ def button(label: str, size: ImVec2Like | None = None) -> LinkClickResult:
 def small_button(label: str) -> LinkClickResult:
     """imgui.small_button with a hand cursor (ImGui::SmallButtonLink); see LinkClickResult."""
 # Context managers (imgee/__init__.py): each yields what its begin call returned, and always makes the end call.
-def anchored_popup(str_id: str, flags: int = 0) -> AbstractContextManager[bool]:
+def anchored_popup(str_id: str, flags: int = 0, opaque_popup: bool = True, clamp_to_viewport: bool = True) -> AbstractContextManager[bool]:
     """with imgee.anchored_popup(id) as opened: begin_anchored_popup() ... imgui.end_popup()."""
 def menu_bar(str_id: str, config: MenuBarConfig | None = None, state: MenuBarState | None = None) -> AbstractContextManager[bool]:
     """with imgee.menu_bar(id): begin_menu_bar() ... end_menu_bar() (the body always runs)."""
@@ -569,5 +596,19 @@ def set_default_tooltip_config(config: TooltipConfig | None) -> None:
     """ImGui::TimedTooltip::SetDefaultTooltipConfig: a copy is kept (None: ImGee's built-in)."""
 def get_default_tooltip_config() -> TooltipConfig | None:
     """A copy of the config set_default_tooltip_config() set, or None."""
+def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
+    """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
+    laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""
+def get_host_hoverless_pointer_callback() -> Callable[[], bool] | None:
+    """The callable set_host_hoverless_pointer_callback() registered, or None."""
+def is_host_hoverless_pointer() -> bool:
+    """ImGui::TimedTooltip::IsHostHoverlessPointer: True when a callback is registered and returns True."""
+def set_host_window_moving_callback(fn: Callable[[], bool] | None) -> None:
+    """ImGui::TimedTooltip::SetHostWindowMovingCallback: fn() returns True while the window being drawn is moved or
+    resized: tooltips close and none opens. None unregisters it."""
+def get_host_window_moving_callback() -> Callable[[], bool] | None:
+    """The callable set_host_window_moving_callback() registered, or None."""
+def is_host_window_moving() -> bool:
+    """ImGui::TimedTooltip::IsHostWindowMoving: True when a callback is registered and returns True."""
 ''',
 }

@@ -690,13 +690,13 @@ def _param_fix(g: Group, impl: dict, x: PyForm) -> PyForm:
         q.kind, q.ref = "joined_str", sep
         q.type = "str | Sequence[str]" + (" | None" if (q.default or "").strip() in ("nullptr", "NULL") else "")
     for cname, enum in impl.get("none", {}).items():   # a C++ sentinel default shown as None, typed as an enum
-        q = next((q for q in params if q.name == rn.get(cname, cname)), None)
+        q = next((q for q in params if q.name == rn.get(cname, cname)), None)   # (or as float / int: FLT_MAX, -1)
         if q is None or q.default is None:
             raise SystemExit(f"policy.PARAMS[{g.qualname!r}]: none names {cname!r}, not a parameter with a default")
-        if enum not in ENUMS:
+        if enum not in ENUMS and enum not in ("float", "int"):
             raise SystemExit(f"policy.PARAMS[{g.qualname!r}]: none: unknown enum {enum!r}")
         q.kind, q.ref, q.value = "opt_sentinel", q.default, enum        # ref: the C++ sentinel (passed for None)
-        q.type, q.default = ENUMS[enum] + " | None", "nullptr"
+        q.type, q.default = ENUMS.get(enum, enum) + " | None", "nullptr"
     gate = impl.get("gate")
     if gate:        # a C++ bool hidden from Python: on when the gate parameter is not None (see policy.PARAMS)
         by = {q.name: q for q in params}

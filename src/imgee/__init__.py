@@ -38,9 +38,10 @@ from . import themes  # noqa: E402  (a Python additions: THEME_NAMES, apply_them
 # returned and always makes the matching end call, even after a `return` or an exception in the body.
 # The begin_* / end_* functions remain available.
 @contextmanager
-def anchored_popup(str_id: str, flags: int = 0) -> Iterator[bool]:
+def anchored_popup(str_id: str, flags: int = 0, opaque_popup: bool = True,
+                   clamp_to_viewport: bool = True) -> Iterator[bool]:
     """begin_anchored_popup() ... imgui.end_popup(): yields True while the popup is open."""
-    if not begin_anchored_popup(str_id, flags):         # noqa: F821  (bound above from _imgee)
+    if not begin_anchored_popup(str_id, flags, opaque_popup, clamp_to_viewport):   # noqa: F821  (bound from _imgee)
         yield False                                     # closed: the body still runs (a `with` always does)
         return
     try:

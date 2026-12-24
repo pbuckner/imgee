@@ -371,6 +371,80 @@ def test_no_window_needed():
     assert imgee.reset_viewport_zoom(state)
 
 
+def test_new_defaults_need_no_window():
+    """1.7.2's process-wide defaults (checkbox scale, popup anchor gap) work without an ImGui context."""
+    imgui.set_current_context(None)
+    scale, gap = imgee.get_default_checkbox_scale(), imgee.get_default_popup_anchor_gap()
+    imgee.set_default_checkbox_scale(1.25)
+    imgee.set_default_popup_anchor_gap(3.0)
+    assert imgee.get_default_checkbox_scale() == 1.25 and imgee.get_default_popup_anchor_gap() == 3.0
+    imgee.set_default_checkbox_scale(scale)
+    imgee.set_default_popup_anchor_gap(gap)
+
+
+def test_anchor_gap_none():
+    """ImGee's FLT_MAX anchor gap (unset) is None everywhere: the global default and MenuBarConfig.anchor_gap_y."""
+    imgui.set_current_context(None)
+    assert imgee.get_default_popup_anchor_gap() is None              # flush
+    imgee.set_default_popup_anchor_gap(2.0)
+    assert imgee.get_default_popup_anchor_gap() == 2.0
+    imgee.set_default_popup_anchor_gap(None)
+    assert imgee.get_default_popup_anchor_gap() is None
+    config = imgee.MenuBarConfig()
+    assert config.anchor_gap_y is None                               # the global default
+    config.anchor_gap_y = 5.0
+    assert config.anchor_gap_y == 5.0
+    config.anchor_gap_y = None
+    assert config.anchor_gap_y is None
+
+
+def test_host_hoverless_pointer_callback(capsys):
+    """The VR hoverless-pointer test is a Python callable; an exception is reported and counts as False."""
+    tt = imgee.timed_tooltip
+    imgui.set_current_context(None)
+    assert tt.get_host_hoverless_pointer_callback() is None and not tt.is_host_hoverless_pointer()
+    vr = [True]
+    fn = lambda: vr[0]
+    tt.set_host_hoverless_pointer_callback(fn)
+    assert tt.get_host_hoverless_pointer_callback() is fn and tt.is_host_hoverless_pointer()
+    vr[0] = False
+    assert not tt.is_host_hoverless_pointer()
+    tt.set_host_hoverless_pointer_callback(lambda: 1 / 0)
+    assert not tt.is_host_hoverless_pointer()
+    assert "ZeroDivisionError" in capsys.readouterr().err
+    tt.set_host_hoverless_pointer_callback(None)
+    assert tt.get_host_hoverless_pointer_callback() is None and not tt.is_host_hoverless_pointer()
+
+
+def test_host_window_moving_and_wheel_interval_callbacks(capsys):
+    """The other two host hooks ImgWindow wires (window moving; VR wheel ratchet) take Python callables too."""
+    imgui.set_current_context(None)
+    tt = imgee.timed_tooltip
+    moving = lambda: True
+    tt.set_host_window_moving_callback(moving)
+    assert tt.get_host_window_moving_callback() is moving and tt.is_host_window_moving()
+    tt.set_host_window_moving_callback(None)
+    assert tt.get_host_window_moving_callback() is None and not tt.is_host_window_moving()
+    interval = lambda: 0.4
+    imgee.set_discrete_wheel_min_interval_callback(interval)
+    assert imgee.get_discrete_wheel_min_interval_callback() is interval
+    imgee.set_discrete_wheel_min_interval_callback(None)
+    assert imgee.get_discrete_wheel_min_interval_callback() is None
+
+
+def test_open_popup_at_item_gap(ctx):
+    """anchor_gap_y=None passes ImGee's sentinel (the global default); a number is used as given."""
+    def draw():
+        imgui.button("menu")
+        opened = imgee.open_popup_at_item("##m1") and imgee.open_popup_at_item("##m2", anchor_gap_y=4.0)
+        if imgee.begin_anchored_popup("##m1"):
+            imgui.end_popup()
+        if imgee.begin_anchored_popup("##m2"):
+            imgui.end_popup()
+        return opened
+    assert frame(draw)[0]
+
+
 def test_error_becomes_exception():
     imgui.set_current_context(None)
     with pytest.raises(RuntimeError, match="no current ImGui context"):

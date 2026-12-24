@@ -25,6 +25,8 @@ def py_type(t: str) -> str:
 
 def field_type(fd: cppapi.Field, how: str, enums: dict[str, str], structs: dict[str, str]) -> str:
     ct = fd.canonical
+    if how == "none":
+        return field_type(fd, "rw", enums, structs) + " | None"
     if how == "cstr":
         return "str | None"
     if how == "callback":
@@ -127,7 +129,7 @@ def write(api: cppapi.Api, ents: list[Entry], info: dict, stub_dir: str) -> list
         where[s.name] = mod
         lines = [f"class {s.name}:", f'    """{s.cpp_name} ({s.header})"""']
         for py, fd, how in emit_cpp.field_plan(s, set(enums_by_cpp), set(structs_by_cpp)):
-            if how in ("rw", "cstr", "callback"):
+            if how in ("rw", "cstr", "callback", "none"):
                 ft = field_type(fd, how, enums_by_cpp, structs_by_cpp)
                 if ft in ("ImVec2", "ImVec4"):          # read as ImVec2 / ImVec4; set from a tuple too
                     lines += [f"    @property", f"    def {py}(self) -> {ft}: ...",

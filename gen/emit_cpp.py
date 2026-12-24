@@ -366,7 +366,7 @@ SIMPLE_FIELD = re.compile(r"^(bool|float|double|int|unsigned int|short|unsigned 
 
 
 def field_plan(s: cppapi.Struct, enums: set[str], structs: set[str]) -> list[tuple[str, cppapi.Field, str]]:
-    """(python name, field, how) for each exposed field; how: rw | cstr | skip:<why>."""
+    """(python name, field, how) for each exposed field; how: rw | cstr | callback | none | skip:<why>."""
     out = []
     has_ud = any(fd.name == "userData" and fd.canonical == "void *" for fd in s.fields)
     for fd in s.fields:
@@ -374,6 +374,8 @@ def field_plan(s: cppapi.Struct, enums: set[str], structs: set[str]) -> list[tup
         ct = fd.canonical
         if fd.name.startswith("_"):
             how = "skip:private"
+        elif f"{s.cpp_name}::{fd.name}" in M.policy.NONE_FIELDS:
+            how = "none"            # policy.NONE_FIELDS: the C++ sentinel reads and writes as None
         elif fd.is_function_pointer and has_ud and callback_args(ct) is not None:
             how = "callback"
         elif fd.is_function_pointer:
@@ -455,6 +457,12 @@ def struct_code(s: cppapi.Struct, scope: str, enums: set[str], structs: set[str]
     for py, fd, how in plan:
         if how == "rw":
             lines.append(f'        .def_rw("{py}", &{cls}::{fd.name})')
+        elif how == "none":
+            sv = M.policy.NONE_FIELDS[f"{s.cpp_name}::{fd.name}"]
+            ft = fd.canonical
+            lines.append(
+                f'        .def_prop_rw("{py}", []({cls}& o) {{ return o.{fd.name} == ({ft})({sv}) ? std::optional<{ft}>() : std::optional<{ft}>(o.{fd.name}); }},\n'
+                f'            []({cls}& o, std::optional<{ft}> v) {{ o.{fd.name} = v ? *v : ({ft})({sv}); }}, nb::arg("value").none())')
         elif how == "cstr":
             lines.append(
                 f'        .def_prop_rw("{py}", []({cls}& o) {{ return pgee::opt_str(o.{fd.name}); }},\n'

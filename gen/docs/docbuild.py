@@ -195,7 +195,7 @@ def class_block(name):
         cd = "TODO"
     out += ["   " + ln if ln else "" for ln in cd.strip("\n").split("\n")] + [""]
     for py, fd, how in emit_cpp.field_plan(st, set(ENUM_CPP), set(STRUCT_CPP)):
-        if how not in ("rw", "cstr", "callback"):
+        if how not in ("rw", "cstr", "callback", "none"):
             continue
         t = emit_pyi.field_type(fd, how, ENUM_CPP, STRUCT_CPP)
         out += [f"   .. py:attribute:: {py}", f"      :type: {t}", ""]
