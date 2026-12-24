@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 imgui.ini
+
+# Claude Code skill symlinked from the XPPython3 repo
+.claude/skills/imgee-bindings
