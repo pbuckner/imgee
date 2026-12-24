@@ -8,8 +8,7 @@ import os
 import imgee
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "imgee")    # this checkout's stubs
-stubs = {"": "__init__.pyi", "markdown": "markdown/__init__.pyi", "markdown.timed_tooltip": "markdown/timed_tooltip.pyi",
-         "timed_tooltip": "timed_tooltip/__init__.pyi", "timed_tooltip.markdown": "timed_tooltip/markdown.pyi"}
+stubs = {"": "__init__.pyi", "markdown": "markdown.pyi", "timed_tooltip": "timed_tooltip.pyi"}
 bad = 0
 for mod, f in stubs.items():
     rt = imgee

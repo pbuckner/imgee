@@ -10,7 +10,6 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import ImVec2, ImVec2Like
 from imgee import LinkClickResult, MarkdownConfig, PopupAlign, PopupAnchor
 
-from . import timed_tooltip as timed_tooltip
 from imgee import MarkdownConfig
 
 def register_tag(tag_name: str, callback: Callable[[str, str], None]) -> None:

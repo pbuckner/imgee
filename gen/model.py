@@ -313,9 +313,12 @@ class Group:
 
 
 def excluded_ns(ns: str) -> str | None:
-    for part in ns.split("::"):
-        if part in policy.EXCLUDE_NAMESPACES:
-            return policy.EXCLUDE_NAMESPACES[part]
+    """policy.EXCLUDE_NAMESPACES names a namespace anywhere ("Detail") or a qualified one ("ImGui::Markdown::TimedTooltip")."""
+    parts = ns.split("::")
+    for i, part in enumerate(parts):
+        why = policy.EXCLUDE_NAMESPACES.get(part) or policy.EXCLUDE_NAMESPACES.get("::".join(parts[:i + 1]))
+        if why:
+            return why
     return None
 
 

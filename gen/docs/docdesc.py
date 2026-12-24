@@ -296,9 +296,6 @@ A copy of the configuration in use: the one set with :func:`set_default_tooltip_
 Change the copy and pass it to a tooltip, or set it as the default."""
 D[TT + "get_default_font_scale_policy"] = "How tooltips scale their text with the window's font (:class:`TooltipFontScalePolicy`)."
 D[TT + "set_default_font_scale_policy"] = "Set how tooltips scale their text with the window's font."
-for _n in ("text", "text_link"):
-    D[f"timed_tooltip.markdown.{_n}"] = f"As :func:`text_md{'_link' if 'link' in _n else ''}` (``ImGui::TimedTooltip::Markdown``)."
-    D[f"markdown.timed_tooltip.{_n}"] = f"As :func:`timed_tooltip.text_md{'_link' if 'link' in _n else ''}` (``ImGui::Markdown::TimedTooltip``)."
 
 # ---- markdown ----------------------------------------------------------------------------------------
 D["text_md"] = "Render Markdown at the cursor: as :func:`markdown.text`."

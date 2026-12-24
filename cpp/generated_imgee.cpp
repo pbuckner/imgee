@@ -1765,78 +1765,14 @@ void bind_ImGui_Markdown(std::map<std::string, nb::module_>& mods) {
 }
 } } 
 
-namespace ImGui { namespace TimedTooltip { namespace Markdown { 
-void bind_ImGui_TimedTooltip_Markdown(std::map<std::string, nb::module_>& mods) {
-    nb::module_& m_timed_tooltip_markdown = mods.at("timed_tooltip.markdown");
-    m_timed_tooltip_markdown.def("text", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::Markdown::Text)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::Markdown::Text (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip_markdown.def("text_unformatted", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::Markdown::TextUnformatted)(a_markdown_text.c_str(), a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::Markdown::TextUnformatted (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip_markdown.def("text_link", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::Markdown::TextLink)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::Markdown::TextLink (extensions/Markdown/imgui_markdown_ext.h)");
-}
-} } } 
-
-namespace ImGui { namespace Markdown { namespace TimedTooltip { 
-void bind_ImGui_Markdown_TimedTooltip(std::map<std::string, nb::module_>& mods) {
-    nb::module_& m_markdown_timed_tooltip = mods.at("markdown.timed_tooltip");
-    m_markdown_timed_tooltip.def("text", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::Markdown::TimedTooltip::Text)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::Markdown::TimedTooltip::Text (extensions/Markdown/imgui_markdown_ext.h)");
-    m_markdown_timed_tooltip.def("text_unformatted", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::Markdown::TimedTooltip::TextUnformatted)(a_markdown_text.c_str(), a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::Markdown::TimedTooltip::TextUnformatted (extensions/Markdown/imgui_markdown_ext.h)");
-    m_markdown_timed_tooltip.def("text_link", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::Markdown::TimedTooltip::TextLink)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::Markdown::TimedTooltip::TextLink (extensions/Markdown/imgui_markdown_ext.h)");
-}
-} } } 
-
 void pgee_bind_generated(nb::module_& root) {
     std::map<std::string, nb::module_> mods;
     mods.emplace("", root);
     mods.emplace("markdown", mods.at("").def_submodule("markdown", "ImGui::Markdown: ImGee's Markdown renderer (CommonMark, GFM tables and callouts, inline tags)."));
     mods.emplace("timed_tooltip", mods.at("").def_submodule("timed_tooltip", "ImGui::TimedTooltip: stationary, dwell-timed tooltips (plain text and Markdown)."));
-    mods.emplace("markdown.timed_tooltip", mods.at("markdown").def_submodule("timed_tooltip", "ImGui::Markdown::TimedTooltip: Markdown tooltips (aliases of timed_tooltip.text_md...)."));
-    mods.emplace("timed_tooltip.markdown", mods.at("timed_tooltip").def_submodule("markdown", "ImGui::TimedTooltip::Markdown: Markdown tooltips (aliases of timed_tooltip.text_md...)."));
     nb::module_& m = mods.at("");
     nb::module_& m_markdown = mods.at("markdown");
     nb::module_& m_timed_tooltip = mods.at("timed_tooltip");
-    nb::module_& m_markdown_timed_tooltip = mods.at("markdown.timed_tooltip");
-    nb::module_& m_timed_tooltip_markdown = mods.at("timed_tooltip.markdown");
     nb::enum_<ImGui::TimedTooltip::TooltipFontScalePolicy>(m_timed_tooltip, "TooltipFontScalePolicy", nb::is_arithmetic())
         .value("damped", (ImGui::TimedTooltip::TooltipFontScalePolicy)(0))
         .value("fixed_chrome", (ImGui::TimedTooltip::TooltipFontScalePolicy)(1))
@@ -2141,10 +2077,7 @@ void pgee_bind_generated(nb::module_& root) {
     ImGui::bind_ImGui(mods);
     ImGui::TimedTooltip::bind_ImGui_TimedTooltip(mods);
     ImGui::Markdown::bind_ImGui_Markdown(mods);
-    ImGui::TimedTooltip::Markdown::bind_ImGui_TimedTooltip_Markdown(mods);
-    ImGui::Markdown::TimedTooltip::bind_ImGui_Markdown_TimedTooltip(mods);
     mods.at("timed_tooltip").attr("Config") = mods.at("timed_tooltip").attr("TooltipConfig");
     mods.at("markdown").attr("Config") = mods.at("").attr("MarkdownConfig");
     mods.at("").attr("md") = mods.at("markdown");
-    mods.at("timed_tooltip").attr("md") = mods.at("timed_tooltip.markdown");
 }

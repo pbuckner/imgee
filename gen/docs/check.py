@@ -36,9 +36,7 @@ UNDOCUMENTED = {
 
 # ---- the API, from the stubs --------------------------------------------------------------------------------------
 
-STUB_MODULES = {"__init__.pyi": "", "themes.pyi": "themes", "markdown/__init__.pyi": "markdown",
-                "markdown/timed_tooltip.pyi": "markdown.timed_tooltip", "timed_tooltip/__init__.pyi": "timed_tooltip",
-                "timed_tooltip/markdown.pyi": "timed_tooltip.markdown"}
+STUB_MODULES = {"__init__.pyi": "", "themes.pyi": "themes", "markdown.pyi": "markdown", "timed_tooltip.pyi": "timed_tooltip"}
 
 
 def _norm_type(t):

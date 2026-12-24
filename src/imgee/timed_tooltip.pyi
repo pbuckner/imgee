@@ -9,8 +9,6 @@ from typing import Callable, Sequence, Union, overload
 from imgui_bundle import imgui
 from imgui_bundle.imgui import ImVec2, ImVec2Like, ImVec4, ImVec4Like
 
-from . import markdown as markdown
-from . import markdown as md
 
 class TooltipFontScalePolicy(enum.IntEnum):
     """ImGui::TimedTooltip::TooltipFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)"""

@@ -19,7 +19,7 @@ from . import _imgee as _m
 globals().update({_k: getattr(_m, _k) for _k in dir(_m) if not _k.startswith("__")})
 
 # The C++ sub-namespaces, importable as modules (from imgee import markdown).
-for _name in ("timed_tooltip", "timed_tooltip.markdown", "markdown", "markdown.timed_tooltip"):
+for _name in ("timed_tooltip", "markdown"):
     _sub = _m
     for _part in _name.split("."):
         _sub = getattr(_sub, _part)

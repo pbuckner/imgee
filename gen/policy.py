@@ -20,6 +20,10 @@ EXCLUDE_NAMESPACES = {
     "ImGeeCompat": "ImGui version shims (internal)",
     "MarkdownImageService": "image loading/caching service, driven by cpp/hand.cpp",
     "ImGee": "host backend hooks, set by cpp/hand.cpp",
+    # Text / TextUnformatted / TextLink forwarding to TimedTooltip::TextMD / TextMDUnformatted / TextMDLink:
+    # timed_tooltip.text_md, text_md_unformatted, text_md_link cover them (user decision 2026-12-24)
+    "ImGui::TimedTooltip::Markdown": "aliases of timed_tooltip.text_md / text_md_unformatted / text_md_link",
+    "ImGui::Markdown::TimedTooltip": "aliases of timed_tooltip.text_md / text_md_unformatted / text_md_link",
 }
 
 # Whole headers not bound (still compiled into _imgui): their functions, enums and structs are skipped.
@@ -486,12 +490,10 @@ NO_CONTEXT = [
 # Submodules (C++ sub-namespaces) and their docstrings.
 MODULE_DOCS = {
     "timed_tooltip": "ImGui::TimedTooltip: stationary, dwell-timed tooltips (plain text and Markdown).",
-    "timed_tooltip.markdown": "ImGui::TimedTooltip::Markdown: Markdown tooltips (aliases of timed_tooltip.text_md...).",
     "markdown": "ImGui::Markdown: ImGee's Markdown renderer (CommonMark, GFM tables and callouts, inline tags).",
-    "markdown.timed_tooltip": "ImGui::Markdown::TimedTooltip: Markdown tooltips (aliases of timed_tooltip.text_md...).",
 }
 # C++ namespace aliases: python attribute -> module it names.
-MODULE_ALIASES = {"md": "markdown", "timed_tooltip.md": "timed_tooltip.markdown"}
+MODULE_ALIASES = {"md": "markdown"}
 # C++ type aliases: python attribute -> (module, class name).
 TYPE_ALIASES = {"timed_tooltip.Config": ("timed_tooltip", "TooltipConfig"), "markdown.Config": ("", "MarkdownConfig")}
 # Structs bound although no function takes them.
