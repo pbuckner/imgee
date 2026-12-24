@@ -113,9 +113,6 @@ def text_md_unformatted(markdown_text: str, config: TooltipConfig | None = None)
 def text_md_link(markdown_text: str, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMDLink (extensions/Markdown/imgui_markdown_ext.h)"""
 
-def timed_tooltip_md(text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TimedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
 def begin_stationary_tooltip(str_id: str | int, config_override: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltip: when True, draw the content, then call
     end_stationary_tooltip() with the same id."""

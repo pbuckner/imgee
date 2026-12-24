@@ -1490,15 +1490,6 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("markdown_text"),
         nb::arg("config").none() = nb::none(),
         "ImGui::TimedTooltip::TextMDLink (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip.def("timed_tooltip_md", [](const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        const char* s_text = a_text.c_str();
-        auto&& r = static_cast<bool (*)(const ImGui::TimedTooltip::TooltipConfig *, const char *, ...)>(&ImGui::TimedTooltip::TimedTooltipMD)(a_config, "%s", s_text);
-        return r;
-    },
-        nb::arg("text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TimedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)");
 }
 } } 
 

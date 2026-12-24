@@ -41,6 +41,8 @@ EXCLUDE = {
     "ImGui::SetNamedTextureResolver": HOST,
     "ImGui::TimedTooltip::GetHostWindowMovingCallbackRef": "internal: storage of the window-moving callback",
     "ImGui::TimedTooltip::GetHostHoverlessPointerCallbackRef": "internal: storage of the hoverless-pointer callback",
+    # -- tooltip aliases
+    "ImGui::TimedTooltip::TimedTooltipMD": "C++ backward-compatibility alias of TextMD: timed_tooltip.text_md (user 2026-12-24)",
     # -- tooltip internals
     "ImGui::TimedTooltip::GetTooltipStateMap": INTERNAL,
     "ImGui::TimedTooltip::HandleTooltipClick": INTERNAL,
@@ -259,9 +261,6 @@ SHAPES = {
         "config: TooltipConfig | None = None, is_clicked: bool = False, toggle_on_click: bool = False) -> bool",
         "One function: the printf overload only adds is_clicked / toggle_on_click, which the other "
         "passes as False."),
-    "ImGui::TimedTooltip::TimedTooltipMD": (
-        "timed_tooltip.timed_tooltip_md(text: str, config: TooltipConfig | None = None) -> bool",
-        "Both C++ overloads are printf-style; config moves after the text, as in the other tooltip functions."),
     "ImGui::CycleItemOnMouseWheel": (
         "@overload\ncycle_item_on_mouse_wheel(v: int, v_min: int, v_max: int, wrap: bool = False, "
         "natural_list_order: bool = True, consume: bool = True, hover_cursor: int = imgui.MouseCursor_.resize_ns)"
@@ -398,9 +397,6 @@ SHAPE_IMPL = {
         "order": ["id", "is_hovered", "text", "config", "is_clicked", "toggle_on_click"],
         "rename": {"id": "str_id", "text": "markdown_text"}, "anyid": ["id"],
         "defaults": {"config": "nullptr", "is_clicked": "false", "toggle_on_click": "false"}},
-    "ImGui::TimedTooltip::TimedTooltipMD": {
-        "mode": "pick", "forms": [("timed_tooltip_md", r"TooltipConfig \* config, const char \* fmt")],
-        "order": ["text", "config"], "defaults": {"config": "nullptr"}},
     "ImGui::CycleItemOnMouseWheel": {"mode": "overloads", "drop": [r"bool \* v"], "order": [r"min_idx"],
                                      "rename": {"current_idx": "v", "min_idx": "v_min", "max_idx": "v_max"}},
     "ImGui::ToggleItemOnMouseWheel": {"mode": "overloads", "drop": [r"ImGuiMouseCursor_ hover_cursor,"]},

@@ -270,7 +270,6 @@ D[TT + "text_md_link"] = """\
 As :func:`text_md`; in addition, clicking the item shows or hides the tooltip at once. Useful on
 small ``(i)``-style information links."""
 D[TT + "text_link"] = "As :func:`text`; in addition, clicking the item shows or hides the tooltip at once."
-D[TT + "timed_tooltip_md"] = "As :func:`text_md`."
 D[TT + "text_proxy"] = """\
 A tooltip for any item: you give its id and whether it is hovered. For example, for a disabled item, which ImGui
 does not report as hovered::

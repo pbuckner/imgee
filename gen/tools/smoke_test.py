@@ -97,7 +97,7 @@ def body():
     check("markdown.button tooltip", lambda: md.button("Go2", "tip *md*"))
     check("tooltip text", lambda: tt.text("hello"))
     check("tooltip text_md_proxy", lambda: tt.text_md_proxy("prox", False, "**tip**"))
-    check("timed_tooltip_md", lambda: tt.timed_tooltip_md("**x**"))
+    check("text_md", lambda: tt.text_md("**x**"))
     check("begin_stationary_tooltip", lambda: tt.begin_stationary_tooltip("tip-id"))
     check("spinner", lambda: imgee.spinner("spin"))
     check("radial_timer", lambda: imgee.radial_timer("rt", 0.5, color=(1, 0, 0)))
