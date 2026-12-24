@@ -106,16 +106,13 @@ def set_default_tooltip_config(config: TooltipConfig | None) -> None:
     """ImGui::TimedTooltip::SetDefaultTooltipConfig: a copy is kept (None: ImGee's built-in)."""
 def get_default_tooltip_config() -> TooltipConfig | None:
     """A copy of the config set_default_tooltip_config() set, or None."""
-def text(text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped
-    (ImGui::TimedTooltip::TextUnformatted), each line of text one line of the tooltip."""
-def text_md(markdown_text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
+def text(text: str, wrap: bool = True, toggle_on_click: bool = False, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped (TextUnformatted),
+    each line of text one line of the tooltip. toggle_on_click=True: a click on the item shows or hides it at once
+    (TextLink)."""
+def text_md(markdown_text: str, wrap: bool = True, toggle_on_click: bool = False, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
-    (ImGui::TimedTooltip::TextMDUnformatted)."""
-def text_link(text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextLink: as text(); clicking the item also shows or hides the tooltip at once."""
-def text_md_link(markdown_text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextMDLink: as text_md(); clicking the item also shows or hides the tooltip at once."""
+    (TextMDUnformatted). toggle_on_click=True: a click on the item shows or hides it at once (TextMDLink)."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
     laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""

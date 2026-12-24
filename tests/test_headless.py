@@ -432,16 +432,21 @@ def test_host_window_moving_and_wheel_interval_callbacks(capsys):
     assert imgee.get_discrete_wheel_min_interval_callback() is None
 
 
-def test_tooltip_wrap(ctx):
-    """wrap= on text / text_md / text_link / text_md_link: False never wraps (ImGee's TextUnformatted); the config
-    passed is not changed; config given by position where wrap belongs is refused."""
+def test_tooltip_wrap_and_toggle(ctx):
+    """wrap= and toggle_on_click= on text / text_md: wrap=False never wraps (ImGee's TextUnformatted), toggle_on_click
+    is TextLink / TextMDLink; the config passed is not changed; config given by position where wrap belongs is
+    refused."""
     tt = imgee.timed_tooltip
     cfg = tt.get_config()
     width = cfg.default_wrap_width
-    for f in (tt.text, tt.text_md, tt.text_link, tt.text_md_link):
-        frame(lambda: (imgui.button("b"), f("a long line " * 20, wrap=False, config=cfg), f("x", True), f("y", False)))
+    for f in (tt.text, tt.text_md):
+        for wrap in (True, False):
+            for toggle in (False, True):
+                frame(lambda: (imgui.button("b"), f("a long line " * 20, wrap=wrap, toggle_on_click=toggle, config=cfg),
+                               f("x", wrap, toggle)))
     assert cfg.default_wrap_width == width
-    assert not hasattr(tt, "text_unformatted") and not hasattr(tt, "text_md_unformatted")
+    for gone in ("text_unformatted", "text_md_unformatted", "text_link", "text_md_link"):
+        assert not hasattr(tt, gone), gone
     with pytest.raises(TypeError):
         frame(lambda: (imgui.button("b"), tt.text("x", cfg)))
 

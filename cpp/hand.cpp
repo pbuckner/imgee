@@ -547,39 +547,35 @@ void pgee_bind_hand(nb::module_& m) {
         return nb::cast(TT::TooltipConfig(*g_default_tooltip_config));
     }, "ImGui::TimedTooltip::GetDefaultTooltipConfig: a copy of the config set_default_tooltip_config() set, or None.");
 
-    // Tooltips for the preceding item with wrap= (user decision 2026-12-24): wrap=False is ImGee's TextUnformatted /
-    // TextMDUnformatted -- a copy of the config (or of the current one) with default_wrap_width = -1 -- which
-    // replace the *_unformatted functions; the link forms get the same (ImGee has no unwrapped link form).
+    // Tooltips for the preceding item (user decisions 2026-12-24), one function per kind of text:
+    //   wrap=False        ImGee's TextUnformatted / TextMDUnformatted: a copy of the config (or of the current one)
+    //                     with default_wrap_width = -1 (replaces text_unformatted, text_md_unformatted);
+    //   toggle_on_click   ImGee's TextLink / TextMDLink: a click shows or hides the tooltip at once (replaces
+    //                     text_link, text_md_link).
     struct NoWrap {
         TT::TooltipConfig cfg;
         explicit NoWrap(const TT::TooltipConfig* c) : cfg(c ? *c : TT::GetCurrentTooltipConfig()) { cfg.default_wrap_width = -1.0f; }
     };
-    tt.def("text", [](const std::string& text, bool wrap, TT::TooltipConfig* config) {
+    tt.def("text", [](const std::string& text, bool wrap, bool toggle_on_click, TT::TooltipConfig* config) {
         pgee::enter_nb();
-        return wrap ? TT::Text(text, config) : TT::TextUnformatted(text, config);
-    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
-       "ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped\n"
-       "(ImGui::TimedTooltip::TextUnformatted), each line of text one line of the tooltip.");
-    tt.def("text_md", [](const std::string& markdown_text, bool wrap, TT::TooltipConfig* config) {
+        auto show = [&](const TT::TooltipConfig* c) { return toggle_on_click ? TT::TextLink(text, c) : TT::Text(text, c); };
+        if (wrap) return show(config);
+        NoWrap nw(config);
+        return show(&nw.cfg);
+    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("toggle_on_click") = false, nb::arg("config").none() = nb::none(),
+       "ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped (TextUnformatted).\n"
+       "toggle_on_click=True: a click on the item shows or hides it at once (TextLink).");
+    tt.def("text_md", [](const std::string& markdown_text, bool wrap, bool toggle_on_click, TT::TooltipConfig* config) {
         pgee::enter_nb();
-        return wrap ? TT::TextMD(markdown_text, config) : TT::TextMDUnformatted(markdown_text, config);
-    }, nb::arg("markdown_text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
+        auto show = [&](const TT::TooltipConfig* c) {
+            return toggle_on_click ? TT::TextMDLink(markdown_text, c) : TT::TextMD(markdown_text, c); };
+        if (wrap) return show(config);
+        NoWrap nw(config);
+        return show(&nw.cfg);
+    }, nb::arg("markdown_text"), nb::arg("wrap") = true, nb::arg("toggle_on_click") = false,
+       nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped\n"
-       "(ImGui::TimedTooltip::TextMDUnformatted).");
-    tt.def("text_link", [](const std::string& text, bool wrap, TT::TooltipConfig* config) {
-        pgee::enter_nb();
-        if (wrap) return TT::TextLink(text, config);
-        NoWrap nw(config);
-        return TT::TextLink(text, &nw.cfg);
-    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
-       "ImGui::TimedTooltip::TextLink: as text(); clicking the item also shows or hides the tooltip at once.");
-    tt.def("text_md_link", [](const std::string& markdown_text, bool wrap, TT::TooltipConfig* config) {
-        pgee::enter_nb();
-        if (wrap) return TT::TextMDLink(markdown_text, config);
-        NoWrap nw(config);
-        return TT::TextMDLink(markdown_text, &nw.cfg);
-    }, nb::arg("markdown_text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
-       "ImGui::TimedTooltip::TextMDLink: as text_md(); clicking the item also shows or hides the tooltip at once.");
+       "(TextMDUnformatted). toggle_on_click=True: a click on the item shows or hides it at once (TextMDLink).");
 
     // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
     tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {

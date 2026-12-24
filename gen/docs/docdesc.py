@@ -264,10 +264,6 @@ D["button_icon"] = "A button with an icon and text. Returns True when clicked."
 TT = "timed_tooltip."
 D[TT + "text"] = "A plain-text tooltip for the preceding item."
 D[TT + "text_md"] = "A Markdown tooltip for the preceding item."
-D[TT + "text_md_link"] = """\
-As :func:`text_md`; in addition, clicking the item shows or hides the tooltip at once. Useful on
-small ``(i)``-style information links."""
-D[TT + "text_link"] = "As :func:`text`; in addition, clicking the item shows or hides the tooltip at once."
 D[TT + "text_proxy"] = """\
 A tooltip for any item: you give its id and whether it is hovered. For example, for a disabled item, which ImGui
 does not report as hovered::
@@ -653,7 +649,7 @@ Also available as ``timed_tooltip.Config``. ``copy.copy()`` makes an independent
 Timings are in frames (*cycles*); sizes in pixels."""
 C[("TooltipConfig", "hover_delay_cycles")] = """\
 Frames the mouse must rest on the item before the tooltip appears (default 25). Values from 0 to 5 are treated as
-6; a negative value disables hovering altogether, for tooltips shown only by clicking (:func:`text_md_link`)."""
+6; a negative value disables hovering altogether, for tooltips shown only by clicking (``toggle_on_click=True``)."""
 C[("TooltipConfig", "max_display_cycles")] = "Frames before the tooltip closes on its own, before allowing extra time for tall content (default 504); negative: never."
 C[("TooltipConfig", "grace_period_cycles")] = "Frames the mouse may be off the item before the tooltip closes (default 12)."
 C[("TooltipConfig", "size_skew_multiplier")] = "Extra frames of display per pixel of content height, so long tooltips stay longer (default 0.5, at most 0.875)."
