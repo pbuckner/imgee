@@ -1429,30 +1429,6 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("toggle_on_click"),
         nb::arg("text"),
         "ImGui::TimedTooltip::TextProxyToggle (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text", [](const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::Text)(a_text, a_config);
-        return r;
-    },
-        nb::arg("text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::Text (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text_unformatted", [](const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextUnformatted)(a_text.c_str(), a_config);
-        return r;
-    },
-        nb::arg("text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextUnformatted (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text_link", [](const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextLink)(a_text, a_config);
-        return r;
-    },
-        nb::arg("text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextLink (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("text_md_proxy", [](nb::handle a_str_id, bool a_is_hovered, const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config, bool a_is_clicked, bool a_toggle_on_click) {
         pgee::enter_nb();
         const char* s_markdown_text = a_markdown_text.c_str();
@@ -1466,30 +1442,6 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("is_clicked") = (bool)(false),
         nb::arg("toggle_on_click") = (bool)(false),
         "ImGui::TimedTooltip::TextMDProxy (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip.def("text_md", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextMD)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextMD (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip.def("text_md_unformatted", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextMDUnformatted)(a_markdown_text.c_str(), a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextMDUnformatted (extensions/Markdown/imgui_markdown_ext.h)");
-    m_timed_tooltip.def("text_md_link", [](const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextMDLink)(a_markdown_text, a_config);
-        return r;
-    },
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextMDLink (extensions/Markdown/imgui_markdown_ext.h)");
 }
 } } 
 

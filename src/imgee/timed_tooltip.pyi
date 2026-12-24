@@ -92,26 +92,8 @@ def text_proxy(str_id: str | int, is_hovered: bool, text: str, config: TooltipCo
 def text_proxy_toggle(id: int, is_hovered: bool, toggle_on_click: bool, text: str) -> bool:
     """ImGui::TimedTooltip::TextProxyToggle (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def text(text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::Text (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
-def text_unformatted(text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextUnformatted (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
-def text_link(text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextLink (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
 def text_md_proxy(str_id: str | int, is_hovered: bool, markdown_text: str, config: TooltipConfig | None = None, is_clicked: bool = False, toggle_on_click: bool = False) -> bool:
     """ImGui::TimedTooltip::TextMDProxy (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md(markdown_text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md_unformatted(markdown_text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextMDUnformatted (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md_link(markdown_text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextMDLink (extensions/Markdown/imgui_markdown_ext.h)"""
 
 def begin_stationary_tooltip(str_id: str | int, config_override: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltip: when True, draw the content, then call
@@ -124,6 +106,16 @@ def set_default_tooltip_config(config: TooltipConfig | None) -> None:
     """ImGui::TimedTooltip::SetDefaultTooltipConfig: a copy is kept (None: ImGee's built-in)."""
 def get_default_tooltip_config() -> TooltipConfig | None:
     """A copy of the config set_default_tooltip_config() set, or None."""
+def text(text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped
+    (ImGui::TimedTooltip::TextUnformatted), each line of text one line of the tooltip."""
+def text_md(markdown_text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
+    (ImGui::TimedTooltip::TextMDUnformatted)."""
+def text_link(text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextLink: as text(); clicking the item also shows or hides the tooltip at once."""
+def text_md_link(markdown_text: str, wrap: bool = True, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextMDLink: as text_md(); clicking the item also shows or hides the tooltip at once."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
     laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""

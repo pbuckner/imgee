@@ -263,9 +263,7 @@ D["button_icon"] = "A button with an icon and text. Returns True when clicked."
 # ---- tooltips ----------------------------------------------------------------------------------------
 TT = "timed_tooltip."
 D[TT + "text"] = "A plain-text tooltip for the preceding item."
-D[TT + "text_unformatted"] = "As :func:`text`, for preformatted text such as a traceback (never wrapped)."
 D[TT + "text_md"] = "A Markdown tooltip for the preceding item."
-D[TT + "text_md_unformatted"] = "As :func:`text_md`."
 D[TT + "text_md_link"] = """\
 As :func:`text_md`; in addition, clicking the item shows or hides the tooltip at once. Useful on
 small ``(i)``-style information links."""
