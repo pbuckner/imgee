@@ -109,7 +109,7 @@ def body():
     check("is_vector_icon", lambda: imgee.is_vector_icon("Gear"))
     check("select_pulldown", lambda: imgee.select_pulldown("Pick", 0, ["one", "two"]))
     check("menu_item defaults", lambda: imgee.menu_item("Item"))
-    check("toggle_on_click", lambda: (imgui.button("TOC"), tt.toggle_on_click(), tt.text("tip"))[2])
+    check("toggle_on_click=False after imgee.button", lambda: (imgee.button("TOC"), tt.text("tip", toggle_on_click=False))[1])
     check("radio_button", lambda: imgee.radio_button("R", True))
     check("radio_button int", lambda: imgee.radio_button("R2", 1, 2))
     check("selectable int", lambda: imgee.selectable("SL", 1))

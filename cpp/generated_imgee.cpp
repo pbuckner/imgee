@@ -1402,12 +1402,6 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("hash_id") = (ImGuiID)(0),
         nb::arg("config_override").none() = nb::none(),
         "ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("toggle_on_click", [](bool a_enable) {
-        pgee::enter_nb();
-        static_cast<void (*)(bool)>(&ImGui::TimedTooltip::ToggleOnClick)(a_enable);
-    },
-        nb::arg("enable") = (bool)(true),
-        "ImGui::TimedTooltip::ToggleOnClick (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("text_proxy", [](nb::handle a_str_id, bool a_is_hovered, const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
         pgee::enter_nb();
         auto&& r = static_cast<bool (*)(unsigned int, bool, const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextProxy)(pgee::nb_id(a_str_id), a_is_hovered, a_text, a_config);

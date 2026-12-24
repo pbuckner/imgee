@@ -83,9 +83,6 @@ def clear_active_tooltip() -> None:
 def mark_item_interacted(hash_id: int = 0, config_override: TooltipConfig | None = None) -> None:
     """ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def toggle_on_click(enable: bool = True) -> None:
-    """ImGui::TimedTooltip::ToggleOnClick (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
 def text_proxy(str_id: str | int, is_hovered: bool, text: str, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextProxy (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
@@ -106,13 +103,13 @@ def set_default_tooltip_config(config: TooltipConfig | None) -> None:
     """ImGui::TimedTooltip::SetDefaultTooltipConfig: a copy is kept (None: ImGee's built-in)."""
 def get_default_tooltip_config() -> TooltipConfig | None:
     """A copy of the config set_default_tooltip_config() set, or None."""
-def text(text: str, wrap: bool = True, toggle_on_click: bool = False, config: TooltipConfig | None = None) -> bool:
+def text(text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped (TextUnformatted),
-    each line of text one line of the tooltip. toggle_on_click=True: a click on the item shows or hides it at once
-    (TextLink)."""
-def text_md(markdown_text: str, wrap: bool = True, toggle_on_click: bool = False, config: TooltipConfig | None = None) -> bool:
+    each line of text one line of the tooltip. toggle_on_click: True, a click on the item shows or hides it at once
+    (TextLink); False, never; None, as the item decides (ImGee's clickable widgets do)."""
+def text_md(markdown_text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
-    (TextMDUnformatted). toggle_on_click=True: a click on the item shows or hides it at once (TextMDLink)."""
+    (TextMDUnformatted). toggle_on_click: as text()."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
     laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""

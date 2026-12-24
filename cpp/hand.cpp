@@ -550,32 +550,39 @@ void pgee_bind_hand(nb::module_& m) {
     // Tooltips for the preceding item (user decisions 2026-12-24), one function per kind of text:
     //   wrap=False        ImGee's TextUnformatted / TextMDUnformatted: a copy of the config (or of the current one)
     //                     with default_wrap_width = -1 (replaces text_unformatted, text_md_unformatted);
-    //   toggle_on_click   ImGee's TextLink / TextMDLink: a click shows or hides the tooltip at once (replaces
-    //                     text_link, text_md_link).
+    //   toggle_on_click   True: ImGee's TextLink / TextMDLink, a click shows or hides the tooltip at once (replaces
+    //                     text_link, text_md_link); False: never, even after an ImGee widget which marks itself
+    //                     click-toggled (imgee.button, icons, badges, knobs ...: ToggleOnClick(false) first);
+    //                     None: as the item decides. (Replaces timed_tooltip.toggle_on_click().)
     struct NoWrap {
         TT::TooltipConfig cfg;
         explicit NoWrap(const TT::TooltipConfig* c) : cfg(c ? *c : TT::GetCurrentTooltipConfig()) { cfg.default_wrap_width = -1.0f; }
     };
-    tt.def("text", [](const std::string& text, bool wrap, bool toggle_on_click, TT::TooltipConfig* config) {
+    tt.def("text", [](const std::string& text, bool wrap, std::optional<bool> toggle_on_click, TT::TooltipConfig* config) {
         pgee::enter_nb();
-        auto show = [&](const TT::TooltipConfig* c) { return toggle_on_click ? TT::TextLink(text, c) : TT::Text(text, c); };
+        if (toggle_on_click == false) TT::ToggleOnClick(false);
+        auto show = [&](const TT::TooltipConfig* c) { return toggle_on_click.value_or(false) ? TT::TextLink(text, c) : TT::Text(text, c); };
         if (wrap) return show(config);
         NoWrap nw(config);
         return show(&nw.cfg);
-    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("toggle_on_click") = false, nb::arg("config").none() = nb::none(),
+    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("toggle_on_click").none() = nb::none(),
+       nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped (TextUnformatted).\n"
-       "toggle_on_click=True: a click on the item shows or hides it at once (TextLink).");
-    tt.def("text_md", [](const std::string& markdown_text, bool wrap, bool toggle_on_click, TT::TooltipConfig* config) {
+       "toggle_on_click: True, a click on the item shows or hides it at once (TextLink); False, never; None, as the\n"
+       "item decides (ImGee's clickable widgets do).");
+    tt.def("text_md", [](const std::string& markdown_text, bool wrap, std::optional<bool> toggle_on_click,
+                         TT::TooltipConfig* config) {
         pgee::enter_nb();
+        if (toggle_on_click == false) TT::ToggleOnClick(false);
         auto show = [&](const TT::TooltipConfig* c) {
-            return toggle_on_click ? TT::TextMDLink(markdown_text, c) : TT::TextMD(markdown_text, c); };
+            return toggle_on_click.value_or(false) ? TT::TextMDLink(markdown_text, c) : TT::TextMD(markdown_text, c); };
         if (wrap) return show(config);
         NoWrap nw(config);
         return show(&nw.cfg);
-    }, nb::arg("markdown_text"), nb::arg("wrap") = true, nb::arg("toggle_on_click") = false,
+    }, nb::arg("markdown_text"), nb::arg("wrap") = true, nb::arg("toggle_on_click").none() = nb::none(),
        nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped\n"
-       "(TextMDUnformatted). toggle_on_click=True: a click on the item shows or hides it at once (TextMDLink).");
+       "(TextMDUnformatted). toggle_on_click: as text().");
 
     // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
     tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {

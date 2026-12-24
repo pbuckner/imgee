@@ -275,14 +275,6 @@ does not report as hovered::
                                  "Back to the last saved version")"""
 D[TT + "text_proxy_toggle"] = "As :func:`text_proxy`, optionally shown or hidden by clicking."
 D[TT + "text_md_proxy"] = "As :func:`text_proxy`, with Markdown text."
-D[TT + "toggle_on_click"] = """\
-Make the preceding item show its tooltip at once when clicked, and hide it on the next click (hovering still
-shows it after the usual delay)::
-
-  imgui.button("Engine")
-  imgee.timed_tooltip.toggle_on_click()
-  imgee.timed_tooltip.text("N1 92%, EGT 640")"""
-PDESC[(TT + "toggle_on_click", "enable")] = "False: clicking does not show the tooltip"
 D[TT + "clear_active_tooltip"] = "Close any tooltip shown in the current window."
 D[TT + "get_current_tooltip_config"] = """\
 A copy of the configuration in use: the one set with :func:`set_default_tooltip_config`, or ImGee's built-in one.
