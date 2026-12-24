@@ -808,8 +808,8 @@ set_default_toggle_button_colors(col_on: Color | None = None, col_off: Color | N
 | `ImGui::TimedTooltip::TextMDProxyV` | va_list variant (Python formats its own strings) |
 | `ImGui::TimedTooltip::TextMDV` | va_list variant (Python formats its own strings) |
 | `ImGui::TimedTooltip::TextMDLinkV` | va_list variant (Python formats its own strings) |
-| `ImGui::TimedTooltip::TextMDUnformatted` | text_md(markdown_text, wrap=False) (user decision 2026-12-24) |
-| `ImGui::TimedTooltip::TextMDLink` | text_md(markdown_text, toggle_on_click=True) (user decision 2026-12-24) |
+| `ImGui::TimedTooltip::TextMDUnformatted` | text_md(text, wrap=False) (user decision 2026-12-24) |
+| `ImGui::TimedTooltip::TextMDLink` | text_md(text, toggle_on_click=True) (user decision 2026-12-24) |
 | `ImGui::TimedTooltip::TimedTooltipMD` | C++ backward-compatibility alias of TextMD: timed_tooltip.text_md (user 2026-12-24) |
 | `ImGui::SetDiscreteWheelMinIntervalCallback` | no overload can be mapped |
 | `ImGui::GetEffectiveDiscreteWheelMinInterval` | internal: resolves the unbound host callback; = get_discrete_wheel_min_interval() |

@@ -107,7 +107,7 @@ def text(text: str, wrap: bool = True, toggle_on_click: bool | None = None, conf
     """ImGui::TimedTooltip::Text: a tooltip for the preceding item. wrap=False: never wrapped (TextUnformatted),
     each line of text one line of the tooltip. toggle_on_click: True, a click on the item shows or hides it at once
     (TextLink); False, never; None, as the item decides (ImGee's clickable widgets do)."""
-def text_md(markdown_text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
+def text_md(text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
     (TextMDUnformatted). toggle_on_click: as text()."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
