@@ -68,14 +68,8 @@ def get_default_font_scale_policy() -> TooltipFontScalePolicy:
 def set_default_font_scale_policy(policy: TooltipFontScalePolicy) -> None:
     """ImGui::TimedTooltip::SetDefaultFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def set_font_scale_policy(policy: TooltipFontScalePolicy) -> None:
-    """ImGui::TimedTooltip::SetFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
 def get_current_tooltip_config() -> TooltipConfig:
     """ImGui::TimedTooltip::GetCurrentTooltipConfig (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
-def get_config() -> TooltipConfig:
-    """ImGui::TimedTooltip::GetConfig (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
 def clear_active_tooltip() -> None:
     """ImGui::TimedTooltip::ClearActiveTooltip (extensions/TimedTooltip/imgui_tooltip_ext.h)"""

@@ -43,6 +43,8 @@ EXCLUDE = {
     "ImGui::TimedTooltip::GetHostHoverlessPointerCallbackRef": "internal: storage of the hoverless-pointer callback",
     # -- tooltip aliases
     "ImGui::TimedTooltip::TimedTooltipMD": "C++ backward-compatibility alias of TextMD: timed_tooltip.text_md (user 2026-12-24)",
+    "ImGui::TimedTooltip::GetConfig": "alias of GetCurrentTooltipConfig: get_current_tooltip_config (user 2026-12-24)",
+    "ImGui::TimedTooltip::SetFontScalePolicy": "alias of SetDefaultFontScalePolicy: set_default_font_scale_policy (user 2026-12-24)",
     "ImGui::TimedTooltip::TextUnformatted": "text(text, wrap=False) (user decision 2026-12-24)",
     "ImGui::TimedTooltip::TextMDUnformatted": "text_md(text, wrap=False) (user decision 2026-12-24)",
     "ImGui::TimedTooltip::TextLink": "text(text, toggle_on_click=True) (user decision 2026-12-24)",
@@ -487,7 +489,7 @@ NO_CONTEXT = [
     r"^ImGui::(MakeMarkdownHeadingSlug|ParseMarkdownToc|NormalizeIconName|IsVectorIcon)$",
     r"^ImGui::(OpenURL|OpenDocument)$", r"^ImGui::(Set|Get)MouseWheelAutoDefeat$",
     # process-wide tooltip config, and plain arithmetic on a state object: usable before any window exists (2026-12-21)
-    r"^ImGui::TimedTooltip::(GetConfig|GetCurrentTooltipConfig)$", r"^ImGui::(Set|Step|Reset)ViewportZoom$",
+    r"^ImGui::TimedTooltip::GetCurrentTooltipConfig$", r"^ImGui::(Set|Step|Reset)ViewportZoom$",
     r"^ImGui::(Set|Get)DefaultCheckboxScale$",                     # 1.7.2: process-wide default
 ]
 

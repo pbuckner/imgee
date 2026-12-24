@@ -361,7 +361,7 @@ def test_load_fonts(ctx):
 def test_no_window_needed():
     """Process-wide settings and state objects work before any ImGui context exists (e.g. in a plugin's start)."""
     imgui.set_current_context(None)
-    config = imgee.timed_tooltip.get_config()
+    config = imgee.timed_tooltip.get_current_tooltip_config()
     config.hover_delay_cycles = 7
     imgee.timed_tooltip.set_default_tooltip_config(config)
     assert imgee.timed_tooltip.get_current_tooltip_config().hover_delay_cycles == 7
@@ -437,7 +437,7 @@ def test_tooltip_wrap_and_toggle(ctx):
     is TextLink / TextMDLink; the config passed is not changed; config given by position where wrap belongs is
     refused."""
     tt = imgee.timed_tooltip
-    cfg = tt.get_config()
+    cfg = tt.get_current_tooltip_config()
     width = cfg.default_wrap_width
     for f in (tt.text, tt.text_md):
         for wrap in (True, False):

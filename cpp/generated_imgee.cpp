@@ -1375,21 +1375,11 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
     },
         nb::arg("policy"),
         "ImGui::TimedTooltip::SetDefaultFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("set_font_scale_policy", [](ImGui::TimedTooltip::TooltipFontScalePolicy a_policy) {
-        static_cast<void (*)(ImGui::TimedTooltip::TooltipFontScalePolicy)>(&ImGui::TimedTooltip::SetFontScalePolicy)(a_policy);
-    },
-        nb::arg("policy"),
-        "ImGui::TimedTooltip::SetFontScalePolicy (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("get_current_tooltip_config", []() {
         auto&& r = static_cast<const ImGui::TimedTooltip::TooltipConfig & (*)()>(&ImGui::TimedTooltip::GetCurrentTooltipConfig)();
         return ImGui::TimedTooltip::TooltipConfig(r);
     },
         "ImGui::TimedTooltip::GetCurrentTooltipConfig (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("get_config", []() {
-        auto&& r = static_cast<ImGui::TimedTooltip::TooltipConfig (*)()>(&ImGui::TimedTooltip::GetConfig)();
-        return r;
-    },
-        "ImGui::TimedTooltip::GetConfig (extensions/TimedTooltip/imgui_tooltip_ext.h)");
     m_timed_tooltip.def("clear_active_tooltip", []() {
         pgee::enter_nb();
         static_cast<void (*)()>(&ImGui::TimedTooltip::ClearActiveTooltip)();
