@@ -112,6 +112,100 @@ def test_shared_types(ctx):
     assert isinstance(size, imgui.ImVec2) and size.x > 0
 
 
+def test_badge_and_pill_forms(ctx):
+    """badge / pill: one function each over ImGee's Badge / BadgeNamed (Pill / PillNamed) forms (hand.cpp)."""
+    def width(draw):
+        def measured():
+            draw()
+            return imgui.get_item_rect_size().x
+        return frame(measured)[0]
+
+    def error(draw):                                     # (caught inside the frame: ImGui's begin/end stay paired)
+        def caught():
+            try:
+                draw()
+            except Exception as e:                       # pylint: disable=broad-exception-caught
+                return e
+            return None
+        return frame(caught)[0]
+
+    plain = width(lambda: imgee.badge("Hello"))
+    for colors in (imgee.BadgeVariant.success, (1.0, 0.0, 0.0), 0xFF00FF00, imgui.ImVec4(0, 0, 1, 1),
+                   ((1.0, 0.0, 0.0), (1, 1, 1)), [imgui.ImVec4(0, 0, 1, 1), 0xFFFFFFFF]):
+        assert width(lambda: imgee.badge("Hello", colors)) == plain
+        assert width(lambda: imgee.pill("Hello", colors=colors)) > 0
+    assert width(lambda: imgee.badge("Hello", rounding=0.0)) == plain
+
+    with_icon = width(lambda: imgee.badge("Hello", icon="star"))
+    assert with_icon > plain
+    assert width(lambda: imgee.badge("Hello", icon="fa-star")) == with_icon      # any accepted spelling
+    assert 0 < width(lambda: imgee.badge(icon="star")) < with_icon                # icon only
+    assert width(lambda: imgee.badge("Hello", icon=1)) > plain                   # a texture id
+
+    # a registered image wins over a vector icon of the same name (headless, its texture is never uploaded: no icon)
+    imgee.register_memory_image("star", png(4, 4))
+    try:
+        assert width(lambda: imgee.badge("Hello", icon="star")) == plain
+    finally:
+        imgee.unregister_memory_image("star")
+
+    assert isinstance(error(lambda: imgee.badge("Hello", icon="nosuch")), ValueError)
+    assert "unknown icon 'nosuch'" in str(error(lambda: imgee.pill("Hello", icon="nosuch")))
+    for bad in (lambda: imgee.badge("Hello", icon=1.5), lambda: imgee.badge("Hello", "red"),
+                lambda: imgee.badge("Hello", ((1, 0, 0), "white")), lambda: imgee.badge("Hello", None)):
+        assert isinstance(error(bad), TypeError)
+    assert not any(hasattr(imgee, n) for n in ("badge_named", "pill_named", "tag", "key", "key_cap"))
+
+    # kbd: colors=None and None inside the pair are the theme's
+    cap = width(lambda: imgee.kbd("Ctrl+S"))
+    assert cap > 0
+    for colors in (None, imgee.BadgeVariant.default, imgee.BadgeVariant.danger, (0.2, 0.2, 0.2, 1), 0xFF202020,
+                   ((0.2, 0.2, 0.2), (1, 1, 1)), (None, (1, 0.6, 0)), ((0.2, 0.2, 0.2), None)):
+        assert width(lambda: imgee.kbd("Ctrl+S", colors)) == cap
+        assert width(lambda: imgee.kbd("Ctrl+S", colors=colors)) == cap
+    for bad in (lambda: imgee.kbd("K", "red"), lambda: imgee.kbd("K", ((1, 0, 0), "x"))):
+        assert isinstance(error(bad), TypeError)
+
+
+def test_icon_button_label(ctx):
+    """icon_button(label, ...): no visible text ("##id") is ImGee's IconButton, else ButtonIcon (hand.cpp)."""
+    def size(draw):
+        def measured():
+            draw()
+            return tuple(imgui.get_item_rect_size())
+        return frame(measured)[0]
+
+    square = size(lambda: imgee.icon_button("##g", "gear"))
+    assert square[0] == pytest.approx(square[1]) and square[0] > 0                  # icon only: square
+    with_text = size(lambda: imgee.icon_button("Settings##s", "gear"))
+    assert with_text[0] > square[0] and with_text[1] == pytest.approx(square[1])     # icon + text, ## hidden
+    assert size(lambda: imgee.icon_button("Settings##s", "gear", icon_on_right=True)) == with_text
+    assert size(lambda: imgee.icon_button("##g", "gear", (40, 40))) == (40, 40)
+    assert frame(lambda: imgee.icon_button("##g", "gear", tooltip="tip", icon_color=(1, 0, 0)))[0] is False
+    assert not hasattr(imgee, "button_icon")
+    frame(lambda: (imgee.copy_button(label="Copy link##l", text_to_copy="x"),
+                   imgee.copy_last_item_button(label="##c", fallback_text="y")))
+
+
+def test_icon_and_image_names(ctx):
+    """vector_icon_names(): read from ImGui::IsVectorIcon at generate time; memory_image_names(): the registry."""
+    names = imgee.vector_icon_names()
+    assert len(names) >= 28 and len(set(names)) == len(names)
+    assert {"undo", "gear", "warning", "plane"} <= set(names)
+    assert all(imgee.is_vector_icon(n) for n in names)
+    assert not any(n in names for n in ("cog", "fa-gear", "folder"))             # aliases and non-icons are not listed
+    before = set(imgee.memory_image_names())
+    imgee.register_memory_image("zz_icon", png(2, 2))
+    imgee.register_memory_image("aa_icon", png(2, 2))
+    try:
+        listed = imgee.memory_image_names()
+        assert {"aa_icon", "zz_icon"} <= set(listed) and listed == sorted(listed)
+    finally:
+        imgee.unregister_memory_image("zz_icon")
+        imgee.unregister_memory_image("aa_icon")
+    assert set(imgee.memory_image_names()) == before
+
+
 def test_wraps_between_words(ctx):
     """ImGui's word-wrap table is a static that only building a font atlas fills in: our copy must do it itself."""
     text = "toolkit bundled with python bindings and sliders"

@@ -305,84 +305,6 @@ def draw_vector_icon(draw_list: ImDrawList, pos: ImVec2Like, size: float, col: C
 def icon(name: str, size: float = 0.0, color: Color | None = None) -> None:
     """ImGui::Icon (widgets/imgui_icons.h)"""
 
-def icon_button(str_id: str, icon_name: str, size: ImVec2Like | None = None, tooltip: str | None = None, icon_color: Color | None = None) -> bool:
-    """ImGui::IconButton (widgets/imgui_icons.h)"""
-
-def button_icon(label: str, icon_name: str, size: ImVec2Like | None = None, icon_on_right: bool = False, tooltip: str | None = None, icon_color: Color | None = None) -> bool:
-    """ImGui::ButtonIcon (widgets/imgui_icons.h)"""
-
-@overload
-def badge(text: str, variant: BadgeVariant = BadgeVariant.default, custom_rounding: float = -1.0, icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None:
-    """ImGui::Badge (widgets/imgui_badges.h)"""
-
-@overload
-def badge(text: str, bg_col: Color, fg_col: Color | None = None, custom_rounding: float = -1.0, icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None:
-    """ImGui::Badge (widgets/imgui_badges.h)"""
-
-@overload
-def badge(icon: int, bg_col: Color = (0.25, 0.25, 0.30, 1.0), custom_rounding: float = -1.0, icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::Badge (widgets/imgui_badges.h)"""
-
-@overload
-def pill(text: str, variant: BadgeVariant = BadgeVariant.default, icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None:
-    """ImGui::Pill (widgets/imgui_badges.h)"""
-
-@overload
-def pill(text: str, bg_col: Color, fg_col: Color | None = None, icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None:
-    """ImGui::Pill (widgets/imgui_badges.h)"""
-
-@overload
-def pill(icon: int, bg_col: Color = (0.20, 0.50, 0.95, 1.0), icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::Pill (widgets/imgui_badges.h)"""
-
-@overload
-def badge_named(image_name: str, text: str | None = None, bg_col: Color = (0.25, 0.25, 0.30, 1.0), fg_col: Color | None = None, custom_rounding: float = -1.0, icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::BadgeNamed (widgets/imgui_badges.h)"""
-
-@overload
-def badge_named(image_name: str, bg_col: Color, fg_col: Color | None = None, custom_rounding: float = -1.0, icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::BadgeNamed (widgets/imgui_badges.h)"""
-
-@overload
-def pill_named(image_name: str, text: str | None = None, bg_col: Color = (0.20, 0.50, 0.95, 1.0), fg_col: Color | None = None, icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::PillNamed (widgets/imgui_badges.h)"""
-
-@overload
-def pill_named(image_name: str, bg_col: Color, fg_col: Color | None = None, icon_size: ImVec2Like | None = None) -> None:
-    """ImGui::PillNamed (widgets/imgui_badges.h)"""
-
-@overload
-def kbd(key_label: str, variant: BadgeVariant) -> None:
-    """ImGui::Kbd (widgets/imgui_badges.h)"""
-
-@overload
-def kbd(key_label: str, bg_col: Color | None = None, fg_col: Color | None = None) -> None:
-    """ImGui::Kbd (widgets/imgui_badges.h)"""
-
-@overload
-def tag(text: str, variant: BadgeVariant = BadgeVariant.default, custom_rounding: float = -1.0) -> None:
-    """ImGui::Tag (widgets/imgui_badges.h)"""
-
-@overload
-def tag(text: str, bg_col: Color, fg_col: Color | None = None, custom_rounding: float = -1.0) -> None:
-    """ImGui::Tag (widgets/imgui_badges.h)"""
-
-@overload
-def key(key_label: str, variant: BadgeVariant) -> None:
-    """ImGui::Key (widgets/imgui_badges.h)"""
-
-@overload
-def key(key_label: str, bg_col: Color | None = None, fg_col: Color | None = None) -> None:
-    """ImGui::Key (widgets/imgui_badges.h)"""
-
-@overload
-def key_cap(key_label: str, variant: BadgeVariant) -> None:
-    """ImGui::KeyCap (widgets/imgui_badges.h)"""
-
-@overload
-def key_cap(key_label: str, bg_col: Color | None = None, fg_col: Color | None = None) -> None:
-    """ImGui::KeyCap (widgets/imgui_badges.h)"""
-
 def get_font(role: ImFontRole) -> ImFont | None:
     """ImGui::GetFont (extensions/Typography/imgui_font_roles.h)"""
 
@@ -725,10 +647,10 @@ def progress_dial(label: str, fraction_remaining: float, radius: float = 0.0, th
 def countdown_dial(label: str, current_sec: float, max_sec: float, radius: float = 0.0, thickness: float = -1.0, color: Color | None = None, bg_color: Color | None = None, clockwise: bool = True) -> bool:
     """ImGui::CountdownDial (widgets/imgui_spinners.h)"""
 
-def copy_button(str_id: str, text_to_copy: str, duration: float = 1.5, size: ImVec2Like | None = None, tooltip: str | None = None) -> bool:
+def copy_button(label: str, text_to_copy: str, duration: float = 1.5, size: ImVec2Like | None = None, tooltip: str | None = None) -> bool:
     """ImGui::CopyButton (widgets/imgui_copy_button.h)"""
 
-def copy_last_item_button(str_id: str, fallback_text: str | None = None, duration: float = 1.5, size: ImVec2Like | None = None, tooltip: str | None = None) -> bool:
+def copy_last_item_button(label: str, fallback_text: str | None = None, duration: float = 1.5, size: ImVec2Like | None = None, tooltip: str | None = None) -> bool:
     """ImGui::CopyLastItemButton (widgets/imgui_copy_button.h)"""
 
 def knob_ex(label: str, v: float, v_min: float, v_max: float, v_default: float = 1.0, v_off: float | None = None, format: str = "%.2f", radius: float = 0.0, wheel_step: float = 0.0, flags: KnobFlags_ = KnobFlags_.none) -> tuple[bool, float, bool, bool, bool]:
@@ -787,9 +709,14 @@ def knob(label: str, v: float, v_min: float = 0.0, v_max: float = 1.0, v_default
 
 def register_memory_image(name: str, data: bytes) -> tuple[bool, int, int]:
     """Register PNG/JPEG/BMP/GIF/TGA bytes as `name` -> (ok, width, height). Usable as ![alt](name) in
-    Markdown, <icon name>, icon=name on badges and pills, and with image(name)."""
+    Markdown, icon=name on badges and pills, and with image(name)."""
 def unregister_memory_image(name: str) -> None: ...
 def has_memory_image(name: str) -> bool: ...
+def memory_image_names() -> list[str]:
+    """The names registered with register_memory_image, sorted."""
+def vector_icon_names() -> list[str]:
+    """ImGee's vector icon names, in canonical spelling (read from ImGui::IsVectorIcon when the bindings are
+    generated). is_vector_icon() also accepts aliases of them, such as 'cog', 'fa-gear' or '⚙'."""
 def image(name: str, size: ImVec2Like | None = None) -> bool:
     """imgui.image() of a registered memory image; False if `name` is not registered."""
 def load_fonts(size: float | None = None) -> bool:
@@ -831,3 +758,17 @@ def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width:
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:
     """A text link (Dear ImGui's TextLink): True when clicked, then opens `url` (see open_url) if given.
     color=None: the theme's link color. external=True: ImGee's external-link icon after the text."""
+def badge(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None, rounding: float | None = None) -> None:
+    """A small label (ImGui::Badge, ImGui::BadgeNamed). colors: a BadgeVariant, a background Color (the text is then
+    black or white), or (background, text) Colors. icon: a registered image name (register_memory_image; its own size
+    when icon_size is None), one of ImGee's vector icon names (is_vector_icon), or a texture id; an unknown name raises
+    ValueError. text=None with an icon: an icon-only badge. rounding=None: the theme's."""
+def pill(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None) -> None:
+    """A fully rounded badge (ImGui::Pill, ImGui::PillNamed): as badge."""
+def icon_button(label: str, icon_name: str, size: ImVec2Like | None = None, icon_on_right: bool = False, tooltip: str | None = None, icon_color: Color | None = None) -> bool:
+    """A button with one of ImGee's vector icons (ImGui::IconButton, ImGui::ButtonIcon); True when clicked. label:
+    text shown beside the icon, with an optional ##id; with no visible text ("##id") an icon-only square button,
+    whose icon grows with size. icon_on_right: the icon after the text."""
+def kbd(key_label: str, colors: BadgeVariant | Color | tuple[Color | None, Color | None] | None = None) -> None:
+    """A keyboard key cap (ImGui::Kbd). colors: None (the theme's key cap colors), a BadgeVariant, a background Color,
+    or (background, text) Colors, either of which may be None (the theme's)."""

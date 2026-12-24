@@ -180,192 +180,6 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("size") = (float)(0.0f),
         nb::arg("color").none() = nb::none(),
         "ImGui::Icon (widgets/imgui_icons.h)");
-    m.def("icon_button", [](const std::string& a_str_id, const std::string& a_icon_name, std::optional<ImVec2> a_size, std::optional<std::string> a_tooltip, std::optional<pgee::Color> a_icon_color) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, const ImVec2 &, const char *, const ImVec4 *)>(&ImGui::IconButton)(a_str_id.c_str(), a_icon_name.c_str(), (a_size ? *a_size : ImVec2(0.0f, 0.0f)), (a_tooltip ? a_tooltip->c_str() : nullptr), (a_icon_color ? &a_icon_color->v : nullptr));
-        return r;
-    },
-        nb::arg("str_id"),
-        nb::arg("icon_name"),
-        nb::arg("size").none() = nb::none(),
-        nb::arg("tooltip").none() = nb::none(),
-        nb::arg("icon_color").none() = nb::none(),
-        "ImGui::IconButton (widgets/imgui_icons.h)");
-    m.def("button_icon", [](const std::string& a_label, const std::string& a_icon_name, std::optional<ImVec2> a_size, bool a_icon_on_right, std::optional<std::string> a_tooltip, std::optional<pgee::Color> a_icon_color) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, const ImVec2 &, bool, const char *, const ImVec4 *)>(&ImGui::ButtonIcon)(a_label.c_str(), a_icon_name.c_str(), (a_size ? *a_size : ImVec2(0.0f, 0.0f)), a_icon_on_right, (a_tooltip ? a_tooltip->c_str() : nullptr), (a_icon_color ? &a_icon_color->v : nullptr));
-        return r;
-    },
-        nb::arg("label"),
-        nb::arg("icon_name"),
-        nb::arg("size").none() = nb::none(),
-        nb::arg("icon_on_right") = (bool)(false),
-        nb::arg("tooltip").none() = nb::none(),
-        nb::arg("icon_color").none() = nb::none(),
-        "ImGui::ButtonIcon (widgets/imgui_icons.h)");
-    m.def("badge", [](const std::string& a_text, ImGui::ImGuiBadgeVariant a_variant, float a_custom_rounding, int a_icon, std::optional<ImVec2> a_icon_size, std::optional<std::string> a_icon_name) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant, float, int, ImVec2, const char *)>(&ImGui::Badge)(a_text.c_str(), a_variant, a_custom_rounding, a_icon, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)), (a_icon_name ? a_icon_name->c_str() : nullptr));
-    },
-        nb::arg("text"),
-        nb::arg("variant") = (ImGui::ImGuiBadgeVariant)(ImGuiBadgeVariant_Default),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        nb::arg("icon") = (int)((ImTextureID)0),
-        nb::arg("icon_size").none() = nb::none(),
-        nb::arg("icon_name").none() = nb::none(),
-        "ImGui::Badge (widgets/imgui_badges.h)");
-    m.def("badge", [](const std::string& a_text, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, float a_custom_rounding, int a_icon, std::optional<ImVec2> a_icon_size, std::optional<std::string> a_icon_name) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 &, const ImVec4 *, float, int, ImVec2, const char *)>(&ImGui::Badge)(a_text.c_str(), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), a_custom_rounding, a_icon, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)), (a_icon_name ? a_icon_name->c_str() : nullptr));
-    },
-        nb::arg("text"),
-        nb::arg("bg_col"),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        nb::arg("icon") = (int)((ImTextureID)0),
-        nb::arg("icon_size").none() = nb::none(),
-        nb::arg("icon_name").none() = nb::none(),
-        "ImGui::Badge (widgets/imgui_badges.h)");
-    m.def("badge", [](int a_icon, const pgee::Color& a_bg_col, float a_custom_rounding, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(int, const ImVec4 &, float, ImVec2)>(&ImGui::Badge)(a_icon, a_bg_col.v, a_custom_rounding, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("icon"),
-        nb::arg("bg_col") = ImVec4(0.25f, 0.25f, 0.30f, 1.0f),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::Badge (widgets/imgui_badges.h)");
-    m.def("pill", [](const std::string& a_text, ImGui::ImGuiBadgeVariant a_variant, int a_icon, std::optional<ImVec2> a_icon_size, std::optional<std::string> a_icon_name) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant, int, ImVec2, const char *)>(&ImGui::Pill)(a_text.c_str(), a_variant, a_icon, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)), (a_icon_name ? a_icon_name->c_str() : nullptr));
-    },
-        nb::arg("text"),
-        nb::arg("variant") = (ImGui::ImGuiBadgeVariant)(ImGuiBadgeVariant_Default),
-        nb::arg("icon") = (int)((ImTextureID)0),
-        nb::arg("icon_size").none() = nb::none(),
-        nb::arg("icon_name").none() = nb::none(),
-        "ImGui::Pill (widgets/imgui_badges.h)");
-    m.def("pill", [](const std::string& a_text, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, int a_icon, std::optional<ImVec2> a_icon_size, std::optional<std::string> a_icon_name) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 &, const ImVec4 *, int, ImVec2, const char *)>(&ImGui::Pill)(a_text.c_str(), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), a_icon, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)), (a_icon_name ? a_icon_name->c_str() : nullptr));
-    },
-        nb::arg("text"),
-        nb::arg("bg_col"),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("icon") = (int)((ImTextureID)0),
-        nb::arg("icon_size").none() = nb::none(),
-        nb::arg("icon_name").none() = nb::none(),
-        "ImGui::Pill (widgets/imgui_badges.h)");
-    m.def("pill", [](int a_icon, const pgee::Color& a_bg_col, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(int, const ImVec4 &, ImVec2)>(&ImGui::Pill)(a_icon, a_bg_col.v, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("icon"),
-        nb::arg("bg_col") = ImVec4(0.20f, 0.50f, 0.95f, 1.0f),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::Pill (widgets/imgui_badges.h)");
-    m.def("badge_named", [](const std::string& a_image_name, std::optional<std::string> a_text, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, float a_custom_rounding, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *, const ImVec4 &, const ImVec4 *, float, ImVec2)>(&ImGui::BadgeNamed)(a_image_name.c_str(), (a_text ? a_text->c_str() : nullptr), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), a_custom_rounding, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("image_name"),
-        nb::arg("text").none() = nb::none(),
-        nb::arg("bg_col") = ImVec4(0.25f, 0.25f, 0.30f, 1.0f),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::BadgeNamed (widgets/imgui_badges.h)");
-    m.def("badge_named", [](const std::string& a_image_name, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, float a_custom_rounding, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 &, const ImVec4 *, float, ImVec2)>(&ImGui::BadgeNamed)(a_image_name.c_str(), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), a_custom_rounding, (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("image_name"),
-        nb::arg("bg_col"),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::BadgeNamed (widgets/imgui_badges.h)");
-    m.def("pill_named", [](const std::string& a_image_name, std::optional<std::string> a_text, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const char *, const ImVec4 &, const ImVec4 *, ImVec2)>(&ImGui::PillNamed)(a_image_name.c_str(), (a_text ? a_text->c_str() : nullptr), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("image_name"),
-        nb::arg("text").none() = nb::none(),
-        nb::arg("bg_col") = ImVec4(0.20f, 0.50f, 0.95f, 1.0f),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::PillNamed (widgets/imgui_badges.h)");
-    m.def("pill_named", [](const std::string& a_image_name, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, std::optional<ImVec2> a_icon_size) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 &, const ImVec4 *, ImVec2)>(&ImGui::PillNamed)(a_image_name.c_str(), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), (a_icon_size ? *a_icon_size : ImVec2(0.0f, 0.0f)));
-    },
-        nb::arg("image_name"),
-        nb::arg("bg_col"),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("icon_size").none() = nb::none(),
-        "ImGui::PillNamed (widgets/imgui_badges.h)");
-    m.def("kbd", [](const std::string& a_key_label, ImGui::ImGuiBadgeVariant a_variant) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant)>(&ImGui::Kbd)(a_key_label.c_str(), a_variant);
-    },
-        nb::arg("key_label"),
-        nb::arg("variant"),
-        "ImGui::Kbd (widgets/imgui_badges.h)");
-    m.def("kbd", [](const std::string& a_key_label, std::optional<pgee::Color> a_bg_col, std::optional<pgee::Color> a_fg_col) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 *, const ImVec4 *)>(&ImGui::Kbd)(a_key_label.c_str(), (a_bg_col ? &a_bg_col->v : nullptr), (a_fg_col ? &a_fg_col->v : nullptr));
-    },
-        nb::arg("key_label"),
-        nb::arg("bg_col").none() = nb::none(),
-        nb::arg("fg_col").none() = nb::none(),
-        "ImGui::Kbd (widgets/imgui_badges.h)");
-    m.def("tag", [](const std::string& a_text, ImGui::ImGuiBadgeVariant a_variant, float a_custom_rounding) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant, float)>(&ImGui::Tag)(a_text.c_str(), a_variant, a_custom_rounding);
-    },
-        nb::arg("text"),
-        nb::arg("variant") = (ImGui::ImGuiBadgeVariant)(ImGuiBadgeVariant_Default),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        "ImGui::Tag (widgets/imgui_badges.h)");
-    m.def("tag", [](const std::string& a_text, const pgee::Color& a_bg_col, std::optional<pgee::Color> a_fg_col, float a_custom_rounding) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 &, const ImVec4 *, float)>(&ImGui::Tag)(a_text.c_str(), a_bg_col.v, (a_fg_col ? &a_fg_col->v : nullptr), a_custom_rounding);
-    },
-        nb::arg("text"),
-        nb::arg("bg_col"),
-        nb::arg("fg_col").none() = nb::none(),
-        nb::arg("custom_rounding") = (float)(-1.0f),
-        "ImGui::Tag (widgets/imgui_badges.h)");
-    m.def("key", [](const std::string& a_key_label, ImGui::ImGuiBadgeVariant a_variant) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant)>(&ImGui::Key)(a_key_label.c_str(), a_variant);
-    },
-        nb::arg("key_label"),
-        nb::arg("variant"),
-        "ImGui::Key (widgets/imgui_badges.h)");
-    m.def("key", [](const std::string& a_key_label, std::optional<pgee::Color> a_bg_col, std::optional<pgee::Color> a_fg_col) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 *, const ImVec4 *)>(&ImGui::Key)(a_key_label.c_str(), (a_bg_col ? &a_bg_col->v : nullptr), (a_fg_col ? &a_fg_col->v : nullptr));
-    },
-        nb::arg("key_label"),
-        nb::arg("bg_col").none() = nb::none(),
-        nb::arg("fg_col").none() = nb::none(),
-        "ImGui::Key (widgets/imgui_badges.h)");
-    m.def("key_cap", [](const std::string& a_key_label, ImGui::ImGuiBadgeVariant a_variant) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, ImGui::ImGuiBadgeVariant)>(&ImGui::KeyCap)(a_key_label.c_str(), a_variant);
-    },
-        nb::arg("key_label"),
-        nb::arg("variant"),
-        "ImGui::KeyCap (widgets/imgui_badges.h)");
-    m.def("key_cap", [](const std::string& a_key_label, std::optional<pgee::Color> a_bg_col, std::optional<pgee::Color> a_fg_col) {
-        pgee::enter_nb();
-        static_cast<void (*)(const char *, const ImVec4 *, const ImVec4 *)>(&ImGui::KeyCap)(a_key_label.c_str(), (a_bg_col ? &a_bg_col->v : nullptr), (a_fg_col ? &a_fg_col->v : nullptr));
-    },
-        nb::arg("key_label"),
-        nb::arg("bg_col").none() = nb::none(),
-        nb::arg("fg_col").none() = nb::none(),
-        "ImGui::KeyCap (widgets/imgui_badges.h)");
     m.def("get_font", [](ImGui::ImFontRole a_role) {
         pgee::enter_nb();
         auto&& r = static_cast<ImFont * (*)(ImGui::ImFontRole)>(&ImGui::GetFont)(a_role);
@@ -1266,23 +1080,23 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("bg_color").none() = nb::none(),
         nb::arg("clockwise") = (bool)(true),
         "ImGui::CountdownDial (widgets/imgui_spinners.h)");
-    m.def("copy_button", [](const std::string& a_str_id, const std::string& a_text_to_copy, float a_duration, std::optional<ImVec2> a_size, std::optional<std::string> a_tooltip) {
+    m.def("copy_button", [](const std::string& a_label, const std::string& a_text_to_copy, float a_duration, std::optional<ImVec2> a_size, std::optional<std::string> a_tooltip) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, float, const ImVec2 &, const char *)>(&ImGui::CopyButton)(a_str_id.c_str(), a_text_to_copy.c_str(), a_duration, (a_size ? *a_size : ImVec2(0, 0)), (a_tooltip ? a_tooltip->c_str() : nullptr));
+        auto&& r = static_cast<bool (*)(const char *, const char *, float, const ImVec2 &, const char *)>(&ImGui::CopyButton)(a_label.c_str(), a_text_to_copy.c_str(), a_duration, (a_size ? *a_size : ImVec2(0, 0)), (a_tooltip ? a_tooltip->c_str() : nullptr));
         return r;
     },
-        nb::arg("str_id"),
+        nb::arg("label"),
         nb::arg("text_to_copy"),
         nb::arg("duration") = (float)(1.5f),
         nb::arg("size").none() = nb::none(),
         nb::arg("tooltip").none() = nb::none(),
         "ImGui::CopyButton (widgets/imgui_copy_button.h)");
-    m.def("copy_last_item_button", [](const std::string& a_str_id, std::optional<std::string> a_fallback_text, float a_duration, std::optional<ImVec2> a_size, std::optional<std::string> a_tooltip) {
+    m.def("copy_last_item_button", [](const std::string& a_label, std::optional<std::string> a_fallback_text, float a_duration, std::optional<ImVec2> a_size, std::optional<std::string> a_tooltip) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, float, const ImVec2 &, const char *)>(&ImGui::CopyLastItemButton)(a_str_id.c_str(), (a_fallback_text ? a_fallback_text->c_str() : nullptr), a_duration, (a_size ? *a_size : ImVec2(0, 0)), (a_tooltip ? a_tooltip->c_str() : nullptr));
+        auto&& r = static_cast<bool (*)(const char *, const char *, float, const ImVec2 &, const char *)>(&ImGui::CopyLastItemButton)(a_label.c_str(), (a_fallback_text ? a_fallback_text->c_str() : nullptr), a_duration, (a_size ? *a_size : ImVec2(0, 0)), (a_tooltip ? a_tooltip->c_str() : nullptr));
         return r;
     },
-        nb::arg("str_id"),
+        nb::arg("label"),
         nb::arg("fallback_text").none() = nb::none(),
         nb::arg("duration") = (float)(1.5f),
         nb::arg("size").none() = nb::none(),

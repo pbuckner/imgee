@@ -252,7 +252,6 @@ D["pill_named"] = "As :func:`badge_named`, fully rounded at the ends."
 D["kbd"] = """\
 A keyboard key cap, e.g. ``imgee.kbd("Ctrl+C")``. Color it with a :class:`BadgeVariant`, or with your own colors;
 without either it uses the theme's key cap colors."""
-D["tag"] = "A label with square-ish corners, e.g. for categories; otherwise as :func:`badge`."
 
 # ---- icons ------------------------------------------------------------------------------------------
 D["is_vector_icon"] = "True if *name* (in any accepted spelling) is one of ImGee's vector icons."
@@ -734,7 +733,7 @@ own default configuration, whose fonts come from the window's font roles (see :f
 new ``MarkdownConfig()`` has no fonts: bold, italic and headings then use the body font."""
 
 E = EDESC
-E["BadgeVariant"] = "Color schemes for :func:`badge`, :func:`pill`, :func:`tag` and :func:`kbd`."
+E["BadgeVariant"] = "Color schemes for :func:`badge`, :func:`pill` and :func:`kbd`."
 E["ImFontRole"] = "Font roles: see :func:`set_font_role`."
 E["ComboArrowStyle"] = "How wheel combos draw their arrow (:func:`set_default_combo_arrow_style`)."
 E["PopupAnchor"] = "Where an anchored popup opens, relative to its item."

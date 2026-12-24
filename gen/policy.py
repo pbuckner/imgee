@@ -126,6 +126,13 @@ EXCLUDE = {
     "ImGui::SetDefaultMarkdownConfig": HOST,
     "ImGui::GetActiveMarkdownConfig": HOST,
     "ImGui::GetDiscreteWheelMinIntervalCallback": FNPTR,
+    # -- badge / pill take a registered image name as icon= (hand.cpp; user decision 2026-12-23)
+    "ImGui::BadgeNamed": "merged into badge: icon=\"name\" (a registered image)",
+    "ImGui::PillNamed": "merged into pill: icon=\"name\" (a registered image)",
+    "ImGui::Tag": "an alias of Badge (named after Markdown's <tag>): not useful or needed (user decision 2026-12-23)",
+    "ImGui::ButtonIcon": "merged into icon_button(label, ...): a label with visible text (user decision 2026-12-23)",
+    "ImGui::Key": "an alias of Kbd (named after Markdown's <key>): not needed (user decision 2026-12-23)",
+    "ImGui::KeyCap": "an alias of Kbd (named after Markdown's <keycap>): not needed (user decision 2026-12-23)",
 }
 
 _CB1 = "std::function<void (const std::string &)>"
@@ -188,10 +195,6 @@ RENAME_WORDS = {"ImGee": "imgee"}
 #   3. a second name, only where the C++ difference is the value's type (float / int). A bool / int pair
 #      is one name instead: the bool form (any bool value takes an int, by its truth).
 
-_BADGE_NOTE = ("Typed overloads: the first argument (str text vs int texture id) and the second "
-               "(BadgeVariant vs a color) choose the form. A packed-int color is never taken as a "
-               "BadgeVariant (enum members are tried first, without conversion). The ImU32 overload "
-               "without fg_col is covered by the color form.")
 _MD_TEXT_NOTE = ("Typed overloads, as C++: the second argument is a wrap width (float), a wrap size "
                  "(ImVec2Like), or absent.")
 _MD_BUTTON = ("@overload\n{name}(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = \"\", "
@@ -217,42 +220,20 @@ SHAPES = {
         "end_zoomed_viewport(state: ZoomableViewportState | None = None) -> None",
         "None calls the no-argument C++ form."),
     "ImGui::Badge": (
-        "@overload\nbadge(text: str, variant: BadgeVariant = BadgeVariant.default, custom_rounding: float = -1.0, "
-        "icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None\n"
-        "@overload\nbadge(text: str, bg_col: Color, fg_col: Color | None = None, custom_rounding: float = -1.0, "
-        "icon: int = 0, icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None\n"
-        "@overload\nbadge(icon: int, bg_col: Color = (0.25, 0.25, 0.30, 1.0), custom_rounding: float = -1.0, "
-        "icon_size: ImVec2Like | None = None) -> None", _BADGE_NOTE),
+        "badge(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, "
+        "icon: str | int | None = None, icon_size: ImVec2Like | None = None, rounding: float | None = None) -> None",
+        "One function over every Badge and BadgeNamed form (user decision 2026-12-23), bound by hand: colors picks "
+        "the variant or color form; a str icon is a registered image (BadgeNamed), else a vector icon (icon_name), "
+        "else ValueError; an int icon is a texture id; text=None draws the icon only."),
     "ImGui::Pill": (
-        "@overload\npill(text: str, variant: BadgeVariant = BadgeVariant.default, icon: int = 0, "
-        "icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None\n"
-        "@overload\npill(text: str, bg_col: Color, fg_col: Color | None = None, icon: int = 0, "
-        "icon_size: ImVec2Like | None = None, icon_name: str | None = None) -> None\n"
-        "@overload\npill(icon: int, bg_col: Color = (0.20, 0.50, 0.95, 1.0), icon_size: ImVec2Like | None = None) -> None",
-        _BADGE_NOTE),
-    "ImGui::BadgeNamed": (
-        "@overload\nbadge_named(image_name: str, text: str | None = None, bg_col: Color = (0.25, 0.25, 0.30, 1.0), "
-        "fg_col: Color | None = None, custom_rounding: float = -1.0, icon_size: ImVec2Like | None = None) -> None\n"
-        "@overload\nbadge_named(image_name: str, bg_col: Color, fg_col: Color | None = None, "
-        "custom_rounding: float = -1.0, icon_size: ImVec2Like | None = None) -> None",
-        "Typed overloads (second argument str vs color). The ImU32 overload without fg_col is covered."),
-    "ImGui::PillNamed": (
-        "@overload\npill_named(image_name: str, text: str | None = None, bg_col: Color = (0.20, 0.50, 0.95, 1.0), "
-        "fg_col: Color | None = None, icon_size: ImVec2Like | None = None) -> None\n"
-        "@overload\npill_named(image_name: str, bg_col: Color, fg_col: Color | None = None, "
-        "icon_size: ImVec2Like | None = None) -> None",
-        "As badge_named."),
+        "pill(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, "
+        "icon: str | int | None = None, icon_size: ImVec2Like | None = None) -> None",
+        "As badge, over every Pill and PillNamed form."),
     "ImGui::Kbd": (
-        "@overload\nkbd(key_label: str, variant: BadgeVariant) -> None\n"
-        "@overload\nkbd(key_label: str, bg_col: Color | None = None, fg_col: Color | None = None) -> None",
-        "kbd(label) is the color form with no colors (C++ Kbd(label) does the same). key() and key_cap() "
-        "are aliases with this shape."),
-    "ImGui::Key": ("(as kbd)", "Alias of Kbd."),
-    "ImGui::KeyCap": ("(as kbd)", "Alias of Kbd."),
-    "ImGui::Tag": (
-        "@overload\ntag(text: str, variant: BadgeVariant = BadgeVariant.default, custom_rounding: float = -1.0) -> None\n"
-        "@overload\ntag(text: str, bg_col: Color, fg_col: Color | None = None, custom_rounding: float = -1.0) -> None",
-        _BADGE_NOTE),
+        "kbd(key_label: str, colors: BadgeVariant | Color | tuple[Color | None, Color | None] | None = None) -> None",
+        "One function over every Kbd form (user decision 2026-12-23), bound by hand: colors=None (or the default "
+        "variant) is the theme's key cap colors; a Color is the background; a (background, text) pair may hold None "
+        "for either."),
     "ImGui::Markdown::Text": (
         "@overload\nmarkdown.text(markdown_text: str, config_override: MarkdownConfig | None = None) -> None\n"
         "@overload\nmarkdown.text(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> None\n"
@@ -327,9 +308,10 @@ SHAPES = {
         "id in a process-wide table that is never freed and is shared by every window using that id; "
         "the docs will recommend passing a DocumentViewerState."),
     "ImGui::CopyLastItemButton": (
-        "copy_last_item_button(str_id: str, fallback_text: str | None = None, duration: float = 1.5, "
+        "copy_last_item_button(label: str, fallback_text: str | None = None, duration: float = 1.5, "
         "size: ImVec2Like | None = None, tooltip: str | None = None) -> bool",
-        "One form: the fallback_text one, fallback_text=None for the other (user 2026-12-18)."),
+        "One form: the fallback_text one, fallback_text=None for the other (user 2026-12-18). str_id is a label, "
+        "as copy_button's (user 2026-12-23)."),
 }
 
 
@@ -358,6 +340,8 @@ PARAMS = {
                           "gate": {"param": "v_off", "flag": "has_off_detent", "below": "v_min"},
                           "order": ["label", "v", "v_min", "v_max", "v_default", "v_off"]},
     "ImGui::ResetButton": {"rename": {"width_arg": "width"}},
+    # ImGee calls it str_id, but shows the text before ## instead of "Copy": a label (user decision 2026-12-23)
+    "ImGui::CopyButton": {"rename": {"str_id": "label"}},
     "ImGui::OpenURL": {"rename": {"url_or_path": "url"}},
     "ImGui::FilePickerCombo": {"join": {"extensions": ";"}},     # a str, or a sequence of them (user 2026-12-18)
     # ImGee's "menu strip" is imgee's menu bar; its menus are imgee.menu (user decision 2026-12-18)
@@ -392,23 +376,14 @@ ENUM_MEMBERS = {
 #     "order" lists the Python parameter order, "anyid" parameters take str or int.
 # "hand": written by hand in cpp/hand.cpp.
 _SIZE = {"size_arg": "size"}
-_VARIANT_FIRST = {"order": [r"ImGuiBadgeVariant", r"const char \* \w+, const ImVec4 &", r"\(int icon"]}
 _MENU_PICK = lambda n: {"mode": "pick", "forms": [(n, r"bool \* p_selected"), (n + "_simple", r"bool selected")]}
 
 SHAPE_IMPL = {
     "ImGui::TimedTooltip::EndStationaryTooltip": {"mode": "hand"},
     "ImGui::EndZoomedViewport": {"mode": "hand"},
-    "ImGui::Badge": {"mode": "overloads", **_VARIANT_FIRST},
-    "ImGui::Pill": {"mode": "overloads", **_VARIANT_FIRST},
-    "ImGui::BadgeNamed": {"mode": "overloads", "drop": [r"ImU32 bg_col, float"]},
-    "ImGui::PillNamed": {"mode": "overloads", "drop": [r"ImU32 bg_col, ImVec2"]},
-    "ImGui::Kbd": {"mode": "overloads", "order": [r"ImGuiBadgeVariant"], "drop": [r"\(const char \* key_label\)$"],
-                   "defaults": {"bg_col": "nullptr"}},
-    "ImGui::Key": {"mode": "overloads", "order": [r"ImGuiBadgeVariant"], "drop": [r"\(const char \* key_label\)$"],
-                   "defaults": {"bg_col": "nullptr"}},
-    "ImGui::KeyCap": {"mode": "overloads", "order": [r"ImGuiBadgeVariant"], "drop": [r"\(const char \* key_label\)$"],
-                      "defaults": {"bg_col": "nullptr"}},
-    "ImGui::Tag": {"mode": "overloads", **_VARIANT_FIRST},
+    "ImGui::Badge": {"mode": "hand"},
+    "ImGui::Pill": {"mode": "hand"},
+    "ImGui::Kbd": {"mode": "hand"},
     **{f"ImGui::Markdown::{n}": {"mode": "overloads", "order": [r"markdown_text, const \w+ \* config", r"float wrap_width",
                                                                  r"ImVec2 & wrap_size"]}
        for n in ("Text", "TextWrapped", "TextLink", "TextWrappedLink")},
@@ -442,7 +417,7 @@ SHAPE_IMPL = {
                             "defaults": {"shortcut": "nullptr", "p_selected": "false"}, "rename": {"p_selected": "selected"}},
     "ImGui::DocumentViewer": {"mode": "overloads", "order": [r"DocumentViewerState &"]},
     "ImGui::CopyLastItemButton": {"mode": "pick", "forms": [("copy_last_item_button", r"const char \* fallback_text")],
-                                  "defaults": {"fallback_text": "nullptr"}},
+                                  "defaults": {"fallback_text": "nullptr"}, "rename": {"str_id": "label"}},
 }
 
 # Bound by hand in cpp/hand.cpp (the generator skips them; gen_imgee.py checks hand.cpp has each).
@@ -461,6 +436,14 @@ HAND = {
     "ImGui::ClearFontRoles": "as set_font_role",
     "ImGui::TextLink": "one text link for Python (user decision 2026-12-17): Dear ImGui's TextLink, color= for\n"
         "        ImGuiCol_TextLink, url= opened via open_url, external=True adds ExternalTextLink's icon",
+    "ImGui::Badge": "one badge (user decision 2026-12-23): badge(text=None, colors=BadgeVariant | Color | (bg, fg),\n"
+        "        icon=str | int | None, icon_size=None, rounding=None) over every Badge and BadgeNamed form; a str icon\n"
+        "        is a registered image (first) or a vector icon, else ValueError",
+    "ImGui::Pill": "as badge, without rounding (always round); replaces every Pill and PillNamed form",
+    "ImGui::Kbd": "kbd(key_label, colors=None) over every Kbd form; None (or pair items None): the theme's key cap colors\n"
+        "        (user 2026-12-23)",
+    "ImGui::IconButton": "icon_button(label, icon_name, size=None, icon_on_right=False, tooltip=None, icon_color=None)\n"
+        "        over IconButton (no visible text: \"##id\") and ButtonIcon (text + icon) (user decision 2026-12-23)",
 }
 
 # const char* parameters ImGee keeps (not copies): the binding interns the string for the process.
@@ -510,9 +493,14 @@ HAND_STUBS = {
     "": '''
 def register_memory_image(name: str, data: bytes) -> tuple[bool, int, int]:
     """Register PNG/JPEG/BMP/GIF/TGA bytes as `name` -> (ok, width, height). Usable as ![alt](name) in
-    Markdown, <icon name>, icon=name on badges and pills, and with image(name)."""
+    Markdown, icon=name on badges and pills, and with image(name)."""
 def unregister_memory_image(name: str) -> None: ...
 def has_memory_image(name: str) -> bool: ...
+def memory_image_names() -> list[str]:
+    """The names registered with register_memory_image, sorted."""
+def vector_icon_names() -> list[str]:
+    """ImGee's vector icon names, in canonical spelling (read from ImGui::IsVectorIcon when the bindings are
+    generated). is_vector_icon() also accepts aliases of them, such as 'cog', 'fa-gear' or '⚙'."""
 def image(name: str, size: ImVec2Like | None = None) -> bool:
     """imgui.image() of a registered memory image; False if `name` is not registered."""
 def load_fonts(size: float | None = None) -> bool:
@@ -554,6 +542,20 @@ def menu(label: str, tooltip_md: str | None = None, enabled: bool = True, width:
 def text_link(label: str, url: str | None = None, color: Color | None = None, external: bool = False) -> bool:
     """A text link (Dear ImGui's TextLink): True when clicked, then opens `url` (see open_url) if given.
     color=None: the theme's link color. external=True: ImGee's external-link icon after the text."""
+def badge(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None, rounding: float | None = None) -> None:
+    """A small label (ImGui::Badge, ImGui::BadgeNamed). colors: a BadgeVariant, a background Color (the text is then
+    black or white), or (background, text) Colors. icon: a registered image name (register_memory_image; its own size
+    when icon_size is None), one of ImGee's vector icon names (is_vector_icon), or a texture id; an unknown name raises
+    ValueError. text=None with an icon: an icon-only badge. rounding=None: the theme's."""
+def pill(text: str | None = None, colors: BadgeVariant | Color | tuple[Color, Color] = BadgeVariant.default, icon: str | int | None = None, icon_size: ImVec2Like | None = None) -> None:
+    """A fully rounded badge (ImGui::Pill, ImGui::PillNamed): as badge."""
+def icon_button(label: str, icon_name: str, size: ImVec2Like | None = None, icon_on_right: bool = False, tooltip: str | None = None, icon_color: Color | None = None) -> bool:
+    """A button with one of ImGee's vector icons (ImGui::IconButton, ImGui::ButtonIcon); True when clicked. label:
+    text shown beside the icon, with an optional ##id; with no visible text ("##id") an icon-only square button,
+    whose icon grows with size. icon_on_right: the icon after the text."""
+def kbd(key_label: str, colors: BadgeVariant | Color | tuple[Color | None, Color | None] | None = None) -> None:
+    """A keyboard key cap (ImGui::Kbd). colors: None (the theme's key cap colors), a BadgeVariant, a background Color,
+    or (background, text) Colors, either of which may be None (the theme's)."""
 ''',
     "timed_tooltip": '''
 def begin_stationary_tooltip(str_id: str | int, config_override: TooltipConfig | None = None) -> bool:

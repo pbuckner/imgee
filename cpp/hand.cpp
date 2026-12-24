@@ -2,7 +2,7 @@
 // (gen/policy.py, HAND, says why for each), and XPPython3's additions:
 //
 //   imgee.register_memory_image / unregister_memory_image / has_memory_image / image
-//       Markdown ![alt](name), <icon name> and icon=name on badges and pills draw images registered
+//       Markdown ![alt](name) and icon=name on badges and pills draw images registered
 //       here. (document_viewer() also loads images from files and the web: see document images.)
 //   imgee.live_contexts()      diagnostic: ImGui contexts ImGee keeps state for
 //   imgee.load_fonts(size)     ImGee's Roboto fonts as the window's font roles (also automatic: runtime.cpp)
@@ -11,6 +11,7 @@
 // (the next frame). Each window (ImGui context) gets its own copy of a registered image, as each has
 // its own renderer; until the upload, the image is skipped rather than drawn white.
 #include "nb_common.h"
+#include "generated_icon_names.h"   // kImGeeVectorIconNames (gen_imgee.py, from ImGui::IsVectorIcon)
 
 #include <memory>
 
@@ -50,12 +51,108 @@ void pgee::forget_context_images(ImGuiContext* ctx) {
     g_textures.erase(it);
 }
 
-// ImGee's named-texture hook (badge/pill icon=, <icon name>): asked at draw time, every frame.
+// ImGee's named-texture hook (badge/pill icon=): asked at draw time, every frame. (Not by <icon>, icon() or
+// icon_button(): they draw only vector icons.)
 static ImTextureID resolve_named(const char* name, ImVec2* out_size) {
     ImTextureData* t = name ? texture_for(name) : nullptr;
     if (!t) return (ImTextureID)0;
     if (out_size) *out_size = ImVec2((float)t->Width, (float)t->Height);
     return t->GetTexID();                                // 0 until uploaded: ImGee then draws nothing
+}
+
+// ---- badge / pill / kbd (user decision 2026-12-23) -------------------------------------------------------------
+// One function each over ImGee's Badge / Pill / BadgeNamed / PillNamed / Kbd overloads. Badge and
+// Pill end in the core Badge(text, bg, fg*, rounding, texture, icon_size, icon_name); Kbd in
+// Kbd(label, bg*, fg*).
+//   colors: a BadgeVariant, a background Color (text: black or white, by ImGee), or a (background, text) pair;
+//           for kbd also None (the theme's key cap colors), and None inside the pair (that one from the theme)
+//   icon:   an int texture id; or a str: a registered memory image (as BadgeNamed: its own size when icon_size
+//           is None), else one of ImGee's vector icons; any other name is a ValueError
+static ImVec4 capsule_color(PyObject* o) {               // pgee::color, its TypeError raised through nanobind
+    try {
+        return pgee::color(o);
+    } catch (const pgee::PyError&) {
+        throw nb::python_error();
+    }
+}
+
+struct CapsuleColors {
+    bool is_variant = false;
+    ImGui::ImGuiBadgeVariant variant = ImGui::ImGuiBadgeVariant_Default;
+    bool has_bg = false, has_fg = false;
+    ImVec4 bg, fg;
+};
+
+static CapsuleColors capsule_colors(const char* fn, nb::handle colors, bool allow_none) {
+    CapsuleColors c;
+    PyObject* o = colors.ptr();
+    if (nb::isinstance<ImGui::ImGuiBadgeVariant>(colors)) {
+        c.is_variant = true;
+        c.variant = nb::cast<ImGui::ImGuiBadgeVariant>(colors);
+    } else if (allow_none && colors.is_none()) {
+    } else if (PySequence_Check(o) && !PyUnicode_Check(o) && PySequence_Size(o) == 2) {
+        nb::object b = nb::steal(PySequence_GetItem(o, 0)), f = nb::steal(PySequence_GetItem(o, 1));
+        if (!b || !f) throw nb::python_error();
+        if (!(allow_none && b.is_none())) { c.bg = capsule_color(b.ptr()); c.has_bg = true; }
+        if (!(allow_none && f.is_none())) { c.fg = capsule_color(f.ptr()); c.has_fg = true; }
+    } else if (PySequence_Check(o) || PyLong_Check(o) || PyObject_HasAttrString(o, "w")) {
+        c.bg = capsule_color(o);
+        c.has_bg = true;
+    } else {
+        throw nb::type_error((std::string("imgee.") + fn + ": colors must be a BadgeVariant, a Color, or a "
+                              "(background, text) pair of Colors" + (allow_none ? ", or None" : "")).c_str());
+    }
+    return c;
+}
+
+static void capsule(const char* fn, const std::optional<std::string>& text, nb::handle colors, nb::handle icon,
+                    std::optional<ImVec2> icon_size, float rounding) {
+    pgee::enter_nb();                                    // (first: the image lookup uses the window's context)
+    CapsuleColors c = capsule_colors(fn, colors, false);
+    if (c.is_variant) {
+        ImGui::Detail::GetBadgeColors(c.variant, c.bg, c.fg);
+        c.has_fg = true;
+    }
+
+    ImTextureID tex = (ImTextureID)0;
+    ImVec2 size = icon_size ? *icon_size : ImVec2(0.0f, 0.0f);
+    std::string vector_name;
+    if (icon.is_none()) {
+    } else if (PyLong_Check(icon.ptr()) && !PyBool_Check(icon.ptr())) {
+        tex = (ImTextureID)PyLong_AsUnsignedLongLongMask(icon.ptr());
+        if (PyErr_Occurred()) throw nb::python_error();
+    } else if (PyUnicode_Check(icon.ptr())) {
+        std::string name = nb::cast<std::string>(icon);
+        if (g_images.count(name)) {                      // a registered image wins over a vector icon of that name
+            ImVec2 native(0.0f, 0.0f);
+            tex = resolve_named(name.c_str(), &native);  // 0 until the renderer uploads it: no icon that frame
+            if (size.x <= 0.0f && size.y <= 0.0f) size = native;
+        } else if (ImGui::IsVectorIcon(name.c_str())) {
+            vector_name = name;
+        } else {
+            throw nb::value_error((std::string("imgee.") + fn + ": unknown icon '" + name + "': neither a registered "
+                                   "image (register_memory_image) nor one of ImGee's vector icons (is_vector_icon)").c_str());
+        }
+    } else {
+        throw nb::type_error((std::string("imgee.") + fn + ": icon must be a str (an icon or image name), "
+                              "an int (a texture id), or None").c_str());
+    }
+
+    const char* t = (text && !text->empty()) ? text->c_str() : nullptr;
+    static_cast<void (*)(const char*, const ImVec4&, const ImVec4*, float, ImTextureID, ImVec2, const char*)>(
+        &ImGui::Badge)(t, c.bg, c.has_fg ? &c.fg : nullptr, rounding, tex, size,
+                       vector_name.empty() ? nullptr : vector_name.c_str());
+}
+
+static void kbd(const std::string& label, nb::handle colors) {
+    pgee::enter_nb();
+    CapsuleColors c = capsule_colors("kbd", colors, true);
+    if (c.is_variant) {                                  // (ImGee: the Default variant is the theme's colors)
+        static_cast<void (*)(const char*, ImGui::ImGuiBadgeVariant)>(&ImGui::Kbd)(label.c_str(), c.variant);
+        return;
+    }
+    static_cast<void (*)(const char*, const ImVec4*, const ImVec4*)>(&ImGui::Kbd)(
+        label.c_str(), c.has_bg ? &c.bg : nullptr, c.has_fg ? &c.fg : nullptr);
 }
 
 // The value of a name="..." / name=... attribute in an <img> attribute string, or "".
@@ -191,9 +288,19 @@ void pgee_bind_hand(nb::module_& m) {
         return nb::make_tuple(true, w, h);
     }, nb::arg("name"), nb::arg("data"),
        "register_memory_image(name, data) -> (ok, width, height): PNG/JPEG/BMP/GIF/TGA bytes, usable as\n"
-       "![alt](name) in Markdown, <icon name>, icon=name on badges and pills, and with image(name).");
+       "![alt](name) in Markdown, icon=name on badges and pills, and with image(name).");
     m.def("unregister_memory_image", [](const std::string& name) { g_images.erase(name); }, nb::arg("name"));
     m.def("has_memory_image", [](const std::string& name) { return g_images.count(name) > 0; }, nb::arg("name"));
+    m.def("memory_image_names", []() {
+        std::vector<std::string> names;
+        for (const auto& kv : g_images) names.push_back(kv.first);         // (a std::map: sorted)
+        return names;
+    }, "memory_image_names() -> list[str]: the names registered with register_memory_image, sorted.");
+    // ImGee keeps no list of its vector icons: gen_imgee.py reads one from ImGui::IsVectorIcon (user 2026-12-23).
+    m.def("vector_icon_names", []() {
+        return std::vector<std::string>(std::begin(kImGeeVectorIconNames), std::end(kImGeeVectorIconNames));
+    }, "vector_icon_names() -> list[str]: ImGee's vector icon names (canonical spellings; is_vector_icon()\n"
+       "also accepts aliases such as 'cog', 'fa-gear' or '⚙').");
     m.def("image", [](const std::string& name, std::optional<ImVec2> size) {
         pgee::enter_nb();
         ImTextureData* t = texture_for(name);
@@ -279,6 +386,43 @@ void pgee_bind_hand(nb::module_& m) {
        nb::arg("external") = false,
        "text_link(label, url=None, color=None, external=False) -> bool: a text link; True when clicked, then\n"
        "opens url (as open_url) if given. color=None: the theme's link color. external=True: an external-link icon.");
+
+    // One icon button (user decision 2026-12-23): label is a Dear ImGui label. With no visible text ("##id", or "")
+    // it is ImGee's IconButton (icon-only, square, the icon grows with size); otherwise ButtonIcon (icon + text).
+    m.def("icon_button", [](const std::string& label, const std::string& icon_name, std::optional<ImVec2> size,
+                            bool icon_on_right, std::optional<std::string> tooltip, std::optional<pgee::Color> icon_color) {
+        pgee::enter_nb();
+        const ImVec2 sz = size ? *size : ImVec2(0.0f, 0.0f);
+        const char* tip = tooltip ? tooltip->c_str() : nullptr;
+        const ImVec4* col = icon_color ? &icon_color->v : nullptr;
+        if (label.find("##") == 0 || label.empty())
+            return ImGui::IconButton(label.empty() ? "##icon_button" : label.c_str(), icon_name.c_str(), sz, tip, col);
+        return ImGui::ButtonIcon(label.c_str(), icon_name.c_str(), sz, icon_on_right, tip, col);
+    }, nb::arg("label"), nb::arg("icon_name"), nb::arg("size").none() = nb::none(), nb::arg("icon_on_right") = false,
+       nb::arg("tooltip").none() = nb::none(), nb::arg("icon_color").none() = nb::none(),
+       "icon_button(label, icon_name, size=None, icon_on_right=False, tooltip=None, icon_color=None) -> bool: a button\n"
+       "with a vector icon; label '##id' (no visible text): icon only; otherwise the icon and the text.");
+
+    // badge / pill: see capsule() above. Pills are badges with full rounding (ImGee's Pill: 999).
+    const nb::object default_colors = nb::cast(ImGui::ImGuiBadgeVariant_Default);
+    m.def("badge", [](std::optional<std::string> text, nb::handle colors, nb::handle icon,
+                      std::optional<ImVec2> icon_size, std::optional<float> rounding) {
+        capsule("badge", text, colors, icon, icon_size, rounding ? *rounding : -1.0f);
+    }, nb::arg("text").none() = nb::none(), nb::arg("colors") = default_colors, nb::arg("icon").none() = nb::none(),
+       nb::arg("icon_size").none() = nb::none(), nb::arg("rounding").none() = nb::none(),
+       "badge(text=None, colors=BadgeVariant.default, icon=None, icon_size=None, rounding=None): a small label.\n"
+       "colors: a BadgeVariant, a background Color, or (background, text) Colors. icon: a vector icon or registered\n"
+       "image name, or a texture id. rounding=None: the theme's.");
+    m.def("pill", [](std::optional<std::string> text, nb::handle colors, nb::handle icon,
+                     std::optional<ImVec2> icon_size) {
+        capsule("pill", text, colors, icon, icon_size, 999.0f);
+    }, nb::arg("text").none() = nb::none(), nb::arg("colors") = default_colors, nb::arg("icon").none() = nb::none(),
+       nb::arg("icon_size").none() = nb::none(),
+       "pill(text=None, colors=BadgeVariant.default, icon=None, icon_size=None): a fully rounded badge.");
+    m.def("kbd", [](const std::string& key_label, nb::handle colors) { kbd(key_label, colors); },
+          nb::arg("key_label"), nb::arg("colors").none() = nb::none(),
+          "kbd(key_label, colors=None): a keyboard key cap. colors: None (the theme's key cap colors), a\n"
+          "BadgeVariant, a background Color, or (background, text) Colors, either of which may be None.");
 
     m.def("end_zoomed_viewport", [](ImGui::ZoomableViewportState* state) {
         pgee::enter_nb();
