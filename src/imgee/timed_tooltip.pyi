@@ -77,15 +77,6 @@ def clear_active_tooltip() -> None:
 def mark_item_interacted(hash_id: int = 0, config_override: TooltipConfig | None = None) -> None:
     """ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def text_proxy(str_id: str | int, is_hovered: bool, text: str, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextProxy (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
-def text_proxy_toggle(id: int, is_hovered: bool, toggle_on_click: bool, text: str) -> bool:
-    """ImGui::TimedTooltip::TextProxyToggle (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
-
-def text_md_proxy(str_id: str | int, is_hovered: bool, markdown_text: str, config: TooltipConfig | None = None, is_clicked: bool = False, toggle_on_click: bool = False) -> bool:
-    """ImGui::TimedTooltip::TextMDProxy (extensions/Markdown/imgui_markdown_ext.h)"""
-
 def begin_stationary_tooltip(str_id: str | int, config_override: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltip: when True, draw the content, then call
     end_stationary_tooltip() with the same id."""
@@ -104,6 +95,11 @@ def text(text: str, wrap: bool = True, toggle_on_click: bool | None = None, conf
 def text_md(text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
     (TextMDUnformatted). toggle_on_click: as text()."""
+def text_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextProxy: as text(), for any item: str_id identifies it and is_hovered says whether it
+    counts as hovered. is_clicked: whether it was clicked (None: imgui.is_item_clicked())."""
+def text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextMDProxy: as text_proxy(), with Markdown text."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
     laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""

@@ -304,6 +304,17 @@ static bool hoverless_trampoline() { return g_hoverless.call<bool>(); }
 static bool moving_trampoline() { return g_moving.call<bool>(); }
 static float wheel_interval_trampoline() { return g_wheel_interval.call<float>(); }
 
+// ImGee's proxy-tooltip cores take the click and the toggle for both kinds of text; only va_list forms do.
+static bool tooltip_proxy(bool markdown, ImGuiID id, bool is_hovered, const ImGui::TimedTooltip::TooltipConfig* config,
+                          bool is_clicked, bool toggle_on_click, const char* fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    bool r = markdown ? ImGui::TimedTooltip::TextMDProxyV(id, is_hovered, config, fmt, args, is_clicked, toggle_on_click)
+                      : ImGui::TimedTooltip::TextProxyV(id, is_hovered, config, fmt, args, is_clicked, toggle_on_click);
+    va_end(args);
+    return r;
+}
+
 void pgee_bind_hand(nb::module_& m) {
     ImGui::SetNamedTextureResolver(&resolve_named);
     ImGui::SetDefaultMarkdownImageCallback(&image_callback);    // replaces ImGee's disk/network image service
@@ -583,6 +594,38 @@ void pgee_bind_hand(nb::module_& m) {
        nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped\n"
        "(TextMDUnformatted). toggle_on_click: as text().");
+
+    // Proxy tooltips (explicit id and hover state), with the same wrap= / toggle_on_click= as text() / text_md()
+    // (user decision 2026-12-24); is_clicked=None: ImGui::IsItemClicked(), as ImGee's simple overloads. Replaces
+    // TextProxy / TextProxyToggle / every TextMDProxy form (text_md_proxy defaulted is_clicked to False before).
+    auto proxy = [](bool markdown, nb::handle str_id, bool is_hovered, const std::string& text, bool wrap,
+                    std::optional<bool> toggle_on_click, std::optional<bool> is_clicked, TT::TooltipConfig* config) {
+        pgee::enter_nb();
+        ImGuiID id = pgee::nb_id(str_id);
+        if (toggle_on_click == false) TT::ToggleOnClick(false);
+        bool toggle = toggle_on_click ? *toggle_on_click : ImGui::Detail::ShouldToggleTooltipOnClick(id, ImGui::IsItemActive());
+        bool clicked = is_clicked ? *is_clicked : ImGui::IsItemClicked();
+        if (wrap) return tooltip_proxy(markdown, id, is_hovered, config, clicked, toggle, "%s", text.c_str());
+        NoWrap nw(config);
+        return tooltip_proxy(markdown, id, is_hovered, &nw.cfg, clicked, toggle, "%s", text.c_str());
+    };
+    tt.def("text_proxy", [proxy](nb::handle str_id, bool is_hovered, const std::string& text, bool wrap,
+                                 std::optional<bool> toggle_on_click, std::optional<bool> is_clicked,
+                                 TT::TooltipConfig* config) {
+        return proxy(false, str_id, is_hovered, text, wrap, toggle_on_click, is_clicked, config);
+    }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("text"), nb::arg("wrap") = true,
+       nb::arg("toggle_on_click").none() = nb::none(), nb::arg("is_clicked").none() = nb::none(),
+       nb::arg("config").none() = nb::none(),
+       "ImGui::TimedTooltip::TextProxy: as text(), for any item: str_id (str or int) identifies it and is_hovered says\n"
+       "whether it counts as hovered. is_clicked: whether it was clicked (None: imgui.is_item_clicked()).");
+    tt.def("text_md_proxy", [proxy](nb::handle str_id, bool is_hovered, const std::string& text, bool wrap,
+                                    std::optional<bool> toggle_on_click, std::optional<bool> is_clicked,
+                                    TT::TooltipConfig* config) {
+        return proxy(true, str_id, is_hovered, text, wrap, toggle_on_click, is_clicked, config);
+    }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("text"), nb::arg("wrap") = true,
+       nb::arg("toggle_on_click").none() = nb::none(), nb::arg("is_clicked").none() = nb::none(),
+       nb::arg("config").none() = nb::none(),
+       "ImGui::TimedTooltip::TextMDProxy: as text_proxy(), with Markdown text.");
 
     // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
     tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {

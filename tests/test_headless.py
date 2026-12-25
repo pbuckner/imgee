@@ -445,7 +445,15 @@ def test_tooltip_wrap_and_toggle(ctx):
                 frame(lambda: (imgui.button("b"), f("a long line " * 20, wrap=wrap, toggle_on_click=toggle, config=cfg),
                                f("x", wrap, toggle)))
     assert cfg.default_wrap_width == width
-    for gone in ("text_unformatted", "text_md_unformatted", "text_link", "text_md_link", "toggle_on_click"):
+    for f in (tt.text_proxy, tt.text_md_proxy):
+        for wrap in (True, False):
+            for toggle in (None, False, True):
+                for clicked in (None, False, True):
+                    frame(lambda: (imgui.button("b"), f("##p", True, "a long line " * 20, wrap, toggle, clicked, cfg),
+                                   f(7, False, "x", is_clicked=clicked)))
+    assert cfg.default_wrap_width == width
+    for gone in ("text_unformatted", "text_md_unformatted", "text_link", "text_md_link", "toggle_on_click",
+                 "text_proxy_toggle"):
         assert not hasattr(tt, gone), gone
     with pytest.raises(TypeError):
         frame(lambda: (imgui.button("b"), tt.text("x", cfg)))

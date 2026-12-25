@@ -49,6 +49,7 @@ EXCLUDE = {
     "ImGui::TimedTooltip::TextMDUnformatted": "text_md(text, wrap=False) (user decision 2026-12-24)",
     "ImGui::TimedTooltip::TextLink": "text(text, toggle_on_click=True) (user decision 2026-12-24)",
     "ImGui::TimedTooltip::ToggleOnClick": "text / text_md toggle_on_click=True / False (user decision 2026-12-24)",
+    "ImGui::TimedTooltip::TextProxyToggle": "text_proxy(..., toggle_on_click=True) (user decision 2026-12-24)",
     "ImGui::TimedTooltip::TextMDLink": "text_md(text, toggle_on_click=True) (user decision 2026-12-24)",
     # -- tooltip internals
     "ImGui::TimedTooltip::GetTooltipStateMap": INTERNAL,
@@ -264,10 +265,10 @@ SHAPES = {
         "Typed overloads (first argument str vs int id), as C++."),
     "ImGui::DelayedTooltipMD": ("(as markdown.delayed_tooltip_md)", "Alias of Markdown::DelayedTooltipMD."),
     "ImGui::TimedTooltip::TextMDProxy": (
-        "timed_tooltip.text_md_proxy(str_id: str | int, is_hovered: bool, markdown_text: str, "
-        "config: TooltipConfig | None = None, is_clicked: bool = False, toggle_on_click: bool = False) -> bool",
-        "One function: the printf overload only adds is_clicked / toggle_on_click, which the other "
-        "passes as False."),
+        "timed_tooltip.text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, "
+        "toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool",
+        "Hand-bound, as text_proxy and text_md (user decision 2026-12-24): is_clicked=None is ImGui::IsItemClicked(), "
+        "as ImGee's simple overloads."),
     "ImGui::CycleItemOnMouseWheel": (
         "@overload\ncycle_item_on_mouse_wheel(v: int, v_min: int, v_max: int, wrap: bool = False, "
         "natural_list_order: bool = True, consume: bool = True, hover_cursor: int = imgui.MouseCursor_.resize_ns)"
@@ -399,11 +400,7 @@ SHAPE_IMPL = {
        for q in ("ImGui::Markdown::Button", "ImGui::Markdown::ButtonMD", "ImGui::ButtonMD", "ImGui::ButtonMarkdown")},
     "ImGui::Markdown::DelayedTooltipMD": {"mode": "overloads", "order": [r"\(const std::string"]},
     "ImGui::DelayedTooltipMD": {"mode": "overloads", "order": [r"\(const std::string"]},
-    "ImGui::TimedTooltip::TextMDProxy": {
-        "mode": "pick", "forms": [("text_md_proxy", r"bool is_clicked")],
-        "order": ["id", "is_hovered", "text", "config", "is_clicked", "toggle_on_click"],
-        "rename": {"id": "str_id", "text": "markdown_text"}, "anyid": ["id"],
-        "defaults": {"config": "nullptr", "is_clicked": "false", "toggle_on_click": "false"}},
+    "ImGui::TimedTooltip::TextMDProxy": {"mode": "hand"},
     "ImGui::CycleItemOnMouseWheel": {"mode": "overloads", "drop": [r"bool \* v"], "order": [r"min_idx"],
                                      "rename": {"current_idx": "v", "min_idx": "v_min", "max_idx": "v_max"}},
     "ImGui::ToggleItemOnMouseWheel": {"mode": "overloads", "drop": [r"ImGuiMouseCursor_ hover_cursor,"]},
@@ -454,6 +451,9 @@ HAND = {
     "ImGui::TimedTooltip::Text": "wrap=True (False: TextUnformatted), toggle_on_click=None (True: TextLink; False:\n"
         "        ToggleOnClick(false) first), then config (user decisions 2026-12-24)",
     "ImGui::TimedTooltip::TextMD": "as text: TextMDUnformatted, TextMDLink",
+    "ImGui::TimedTooltip::TextProxy": "as text, for any item: str_id, is_hovered, text, wrap, toggle_on_click, is_clicked\n"
+        "        (None: ImGui::IsItemClicked()), config (user decision 2026-12-24)",
+    "ImGui::TimedTooltip::TextMDProxy": "as text_proxy, Markdown",
     "ImGui::TimedTooltip::SetHostWindowMovingCallback": "as set_host_hoverless_pointer_callback (user 2026-12-24)",
     "ImGui::TimedTooltip::GetHostWindowMovingCallback": "returns the Python callable, or None",
     "ImGui::TimedTooltip::IsHostWindowMoving": "as set_host_window_moving_callback (bound with it)",
@@ -611,6 +611,11 @@ def text(text: str, wrap: bool = True, toggle_on_click: bool | None = None, conf
 def text_md(text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
     (TextMDUnformatted). toggle_on_click: as text()."""
+def text_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextProxy: as text(), for any item: str_id identifies it and is_hovered says whether it
+    counts as hovered. is_clicked: whether it was clicked (None: imgui.is_item_clicked())."""
+def text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextMDProxy: as text_proxy(), with Markdown text."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR
     laser wand): click-pinned tooltips then survive the cursor being cleared after a click. None unregisters it."""

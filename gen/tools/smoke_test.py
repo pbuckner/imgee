@@ -100,6 +100,8 @@ def body():
     check("text_md", lambda: tt.text_md("**x**"))
     check("text wrap=False", lambda: tt.text("line one\nline two", wrap=False))
     check("text_md wrap=False", lambda: tt.text_md("**x**", False, config=tt.get_current_tooltip_config()))
+    check("text_proxy all options", lambda: tt.text_proxy("##p", True, "tip", False, True, False, tt.get_current_tooltip_config()))
+    check("text_md_proxy int id", lambda: tt.text_md_proxy(12345, False, "**tip**", toggle_on_click=False, is_clicked=True))
     check("text toggle_on_click", lambda: tt.text("tip", toggle_on_click=True))
     check("text_md toggle_on_click wrap=False", lambda: tt.text_md("**tip**", False, True, tt.get_current_tooltip_config()))
     check("begin_stationary_tooltip", lambda: tt.begin_stationary_tooltip("tip-id"))

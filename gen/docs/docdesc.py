@@ -88,10 +88,7 @@ PCOMMON = {
 PDESC = {
     ("set_dynamic_cursors_enabled", "enabled"): "True: ImGee widgets set hover cursors",
     ("timed_tooltip.set_default_font_scale_policy", "policy"): "How tooltip text scales with the window's font",
-    ("timed_tooltip.text_proxy_toggle", "id"): "Item id (``int`` ImGuiID)",
-    ("timed_tooltip.text_proxy_toggle", "toggle_on_click"): "True: a click shows or hides the tooltip",
-    ("timed_tooltip.text_md_proxy", "is_clicked"): "Whether the item was clicked this frame",
-    ("timed_tooltip.text_md_proxy", "toggle_on_click"): "True: a click shows or hides the tooltip",
+    ("timed_tooltip.text_proxy", "is_clicked"): "Whether the item was clicked this frame (None: ``imgui.is_item_clicked()``)",
     ("set_viewport_zoom", "target_zoom"): "New zoom (clamped to *min_zoom* .. *max_zoom*)",
     ("step_viewport_zoom", "delta"): "Steps to zoom in (positive) or out (negative)",
     ("reset_viewport_zoom", "allow_undo_toggle"): "True: at the default, go back to the previous zoom",
@@ -273,7 +270,6 @@ does not report as hovered::
   imgui.end_disabled()
   imgee.timed_tooltip.text_proxy("##revert_tip", imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled),
                                  "Back to the last saved version")"""
-D[TT + "text_proxy_toggle"] = "As :func:`text_proxy`, optionally shown or hidden by clicking."
 D[TT + "text_md_proxy"] = "As :func:`text_proxy`, with Markdown text."
 D[TT + "clear_active_tooltip"] = "Close any tooltip shown in the current window."
 D[TT + "get_current_tooltip_config"] = """\

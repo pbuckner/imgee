@@ -1392,40 +1392,6 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         nb::arg("hash_id") = (ImGuiID)(0),
         nb::arg("config_override").none() = nb::none(),
         "ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text_proxy", [](nb::handle a_str_id, bool a_is_hovered, const std::string& a_text, ImGui::TimedTooltip::TooltipConfig* a_config) {
-        pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(unsigned int, bool, const std::string &, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::TextProxy)(pgee::nb_id(a_str_id), a_is_hovered, a_text, a_config);
-        return r;
-    },
-        nb::arg("str_id"),
-        nb::arg("is_hovered"),
-        nb::arg("text"),
-        nb::arg("config").none() = nb::none(),
-        "ImGui::TimedTooltip::TextProxy (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text_proxy_toggle", [](ImGuiID a_id, bool a_is_hovered, bool a_toggle_on_click, const std::string& a_text) {
-        pgee::enter_nb();
-        const char* s_text = a_text.c_str();
-        auto&& r = static_cast<bool (*)(unsigned int, bool, bool, const char *, ...)>(&ImGui::TimedTooltip::TextProxyToggle)(a_id, a_is_hovered, a_toggle_on_click, "%s", s_text);
-        return r;
-    },
-        nb::arg("id"),
-        nb::arg("is_hovered"),
-        nb::arg("toggle_on_click"),
-        nb::arg("text"),
-        "ImGui::TimedTooltip::TextProxyToggle (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("text_md_proxy", [](nb::handle a_str_id, bool a_is_hovered, const std::string& a_markdown_text, ImGui::TimedTooltip::TooltipConfig* a_config, bool a_is_clicked, bool a_toggle_on_click) {
-        pgee::enter_nb();
-        const char* s_markdown_text = a_markdown_text.c_str();
-        auto&& r = static_cast<bool (*)(unsigned int, bool, const ImGui::TimedTooltip::TooltipConfig *, bool, bool, const char *, ...)>(&ImGui::TimedTooltip::TextMDProxy)(pgee::nb_id(a_str_id), a_is_hovered, a_config, a_is_clicked, a_toggle_on_click, "%s", s_markdown_text);
-        return r;
-    },
-        nb::arg("str_id"),
-        nb::arg("is_hovered"),
-        nb::arg("markdown_text"),
-        nb::arg("config").none() = nb::none(),
-        nb::arg("is_clicked") = (bool)(false),
-        nb::arg("toggle_on_click") = (bool)(false),
-        "ImGui::TimedTooltip::TextMDProxy (extensions/Markdown/imgui_markdown_ext.h)");
 }
 } } 
 
