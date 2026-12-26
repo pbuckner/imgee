@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImGee Markdown, live</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #1e2128; color: #e8ecf4;
+         font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body.light { background: #f3f5f8; color: #18202c; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; }
+  header label { display: inline-flex; align-items: center; gap: 6px; }
+  header .right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  select, button, textarea { font: inherit; color: inherit; background: #2b303c; border: 1px solid #454c5c; border-radius: 4px; }
+  select, button { padding: 3px 6px; }
+  .light select, .light button, .light textarea { background: #fff; border-color: #c3cad6; }
+  #zoomValue { min-width: 3.2em; }
+  main { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 0 12px; }
+  footer { padding: 6px 12px; font-size: 12px; opacity: .75; } footer a { color: inherit; }
+  textarea { flex: 0 0 42%; resize: none; padding: 8px; tab-size: 4;
+             font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #result { position: relative; flex: 1; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; outline: none; border-radius: 4px; }
+  #message { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1em; }
+  @media (max-width: 700px) { main { flex-direction: column; } textarea { flex-basis: 38%; } }
+</style>
+</head>
+<body>
+<header>
+  <label>Example <select id="example"></select></label>
+  <button id="link" title="Copy a link to this page with your text">Copy link</button>
+  <span id="note"></span>
+  <span class="right">
+    <label>Theme <select id="theme">
+      <option>Charcoal (Default)</option><option>Rusty (Aviation)</option><option>ImGui Dark</option>
+      <option>ImGui Classic</option><option>ImGui Light</option><option>Paper Light</option></select></label>
+    <label>Zoom <input id="zoom" type="range" min="50" max="200" step="5" value="100"> <span id="zoomValue">100%</span></label>
+  </span>
+</header>
+<main>
+  <textarea id="text" spellcheck="false" aria-label="Markdown" disabled></textarea>
+  <div id="result"><canvas id="canvas" tabindex="0"></canvas><div id="message">Loading...</div></div>
+</main>
+<footer>Drawn by <a href="https://github.com/slgoldberg/ImGee">ImGee</a>, in the browser.
+  From <a href="https://github.com/pbuckner/py-imgee">py-imgee</a>. <a href="licenses.txt">Licenses</a></footer>
+<script>
+(function () {
+  "use strict";
+  var WELCOME = "# Try it\nEdit this text: the result is drawn by **ImGee** itself.\n\n" +
+    "* Choose an *example* above\n* or paste your own\n\n" +
+    "| Mode | Status |\n| :--- | :---: |\n| LNAV | <badge=success>ENGAGED</badge> |\n| VNAV | <badge=warning>ARMED</badge> |\n\n" +
+    "> [!TIP]\n> Click a table heading to sort.\n";
+  var $ = function (id) { return document.getElementById(id); };
+  var examples = {}, ready = false;
+  function fail(text) { $("message").textContent = text; $("message").hidden = false; $("message").style.display = "flex"; }
+
+  function draw(fresh) {
+    if (ready) Module.ccall("set_markdown", null, ["string", "number"], [$("text").value, fresh ? 1 : 0]);
+  }
+  function choose(id) {
+    var row = examples[id];
+    $("example").value = row ? id : "";
+    $("text").value = row ? row.markdown : WELCOME;
+    $("note").textContent = row ? row.note : "";
+    draw(true);
+  }
+  function setTheme(i) {
+    $("theme").selectedIndex = i;
+    document.body.classList.toggle("light", i >= 4);
+    if (ready) Module.ccall("set_theme", null, ["number"], [i]);
+  }
+  function setZoom(percent) {
+    $("zoom").value = percent;
+    $("zoomValue").textContent = $("zoom").value + "%";
+    if (ready) Module.ccall("set_zoom", null, ["number"], [$("zoom").value / 100]);
+  }
+
+  $("text").addEventListener("input", function () { draw(false); });
+  $("example").addEventListener("change", function () { choose(this.value); });
+  $("theme").addEventListener("change", function () { setTheme(this.selectedIndex); });
+  $("zoom").addEventListener("input", function () { setZoom(this.value); });
+  $("link").addEventListener("click", function () {
+    var button = this, row = examples[$("example").value];
+    var hash = row && row.markdown === $("text").value ? "example=" + $("example").value
+                                                        : "text=" + encodeURIComponent($("text").value);
+    history.replaceState(null, "", "#" + hash);
+    navigator.clipboard.writeText(location.href).then(function () {
+      button.textContent = "Copied";
+      setTimeout(function () { button.textContent = "Copy link"; }, 1500);
+    }, function () {});
+  });
+  $("canvas").addEventListener("wheel", function (e) { e.preventDefault(); }, { passive: false });
+
+  function open() {                       // #example=ID or #text=..., from a link
+    var p = new URLSearchParams(location.hash.slice(1));
+    choose(p.get("example") || "");
+    if (p.has("text")) { $("text").value = p.get("text"); draw(true); }
+  }
+  window.addEventListener("hashchange", open);
+
+  var loaded = fetch("examples.json").then(function (r) { return r.json(); }).then(function (tabs) {
+    $("example").add(new Option("(none)", ""));
+    tabs.forEach(function (t) {
+      var group = document.createElement("optgroup");
+      group.label = t.tab;
+      t.rows.forEach(function (row) { examples[row.id] = row; group.append(new Option(row.feature, row.id)); });
+      $("example").append(group);
+    });
+  }).catch(function (e) { console.error("examples.json:", e); });      // (the page works without)
+
+  window.pageReady = function () {
+    loaded.then(function () {
+      ready = true;
+      $("message").style.display = "none";
+      $("text").disabled = false;
+      setTheme($("theme").selectedIndex);
+      setZoom($("zoom").value);
+      open();
+    });
+  };
+  window.Module = {
+    canvas: $("canvas"),
+    printErr: function (t) { console.error(t); },
+    onAbort: function () { fail("The live page stopped with an error. Reload to start again."); }
+  };
+  if (!document.createElement("canvas").getContext("webgl2")) fail("The live page needs WebGL2, which this browser does not provide.");
+})();
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>
