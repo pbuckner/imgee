@@ -82,16 +82,16 @@ def begin_stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = N
                              config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltip: when True, draw the content, then call
     end_stationary_tooltip() with the same id. toggle_on_click: as text(); is_clicked: None, imgui.is_item_clicked()."""
-def begin_stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool | None = None,
-                                   is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+def begin_stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool = False,
+                                   is_clicked: bool = False, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltipProxy. toggle_on_click, is_clicked: as text_proxy()."""
 # Context managers (imgee/__init__.py): yield what the begin call returned; end_stationary_tooltip() after a True one.
 def stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,
                        config: TooltipConfig | None = None) -> AbstractContextManager[bool]:
     """with imgee.timed_tooltip.stationary_tooltip(id) as shown: begin_stationary_tooltip() ...
     end_stationary_tooltip(); draw the content when shown is True."""
-def stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool | None = None,
-                             is_clicked: bool | None = None, config: TooltipConfig | None = None) -> AbstractContextManager[bool]:
+def stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool = False,
+                             is_clicked: bool = False, config: TooltipConfig | None = None) -> AbstractContextManager[bool]:
     """with imgee.timed_tooltip.stationary_tooltip_proxy(id, hovered) as shown: begin_stationary_tooltip_proxy() ...
     end_stationary_tooltip()."""
 def end_stationary_tooltip(str_id: str | int | None = None) -> None:
@@ -107,10 +107,10 @@ def text(text: str, wrap: bool = True, toggle_on_click: bool | None = None, conf
 def text_md(text: str, wrap: bool = True, toggle_on_click: bool | None = None, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMD: a Markdown tooltip for the preceding item. wrap=False: never wrapped
     (TextMDUnformatted). toggle_on_click: as text()."""
-def text_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::TextProxy: as text(), for any item: str_id identifies it and is_hovered says whether it
-    counts as hovered. is_clicked: whether it was clicked (None: imgui.is_item_clicked())."""
-def text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+def text_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool = False, is_clicked: bool = False, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::TextProxy: as text(), but not tied to the previous item: str_id names the tooltip;
+    is_hovered, is_clicked (a click hides it) and toggle_on_click (a click shows it at once) are yours."""
+def text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, toggle_on_click: bool = False, is_clicked: bool = False, config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::TextMDProxy: as text_proxy(), with Markdown text."""
 def set_host_hoverless_pointer_callback(fn: Callable[[], bool] | None) -> None:
     """ImGui::TimedTooltip::SetHostHoverlessPointerCallback: fn() returns True while the pointer cannot hover (a VR

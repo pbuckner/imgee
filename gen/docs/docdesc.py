@@ -88,7 +88,7 @@ PCOMMON = {
 PDESC = {
     ("set_dynamic_cursors_enabled", "enabled"): "True: ImGee widgets set hover cursors",
     ("timed_tooltip.set_default_font_scale_policy", "policy"): "How tooltip text scales with the window's font",
-    ("timed_tooltip.text_proxy", "is_clicked"): "Whether the item was clicked this frame (None: ``imgui.is_item_clicked()``)",
+    ("timed_tooltip.text_proxy", "is_clicked"): "Whether to count this frame as a click: hides a shown tooltip (or with *toggle_on_click*, shows or hides it)",
     ("set_viewport_zoom", "target_zoom"): "New zoom (clamped to *min_zoom* .. *max_zoom*)",
     ("step_viewport_zoom", "delta"): "Steps to zoom in (positive) or out (negative)",
     ("reset_viewport_zoom", "allow_undo_toggle"): "True: at the default, go back to the previous zoom",

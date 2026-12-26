@@ -447,10 +447,13 @@ def test_tooltip_wrap_and_toggle(ctx):
     assert cfg.default_wrap_width == width
     for f in (tt.text_proxy, tt.text_md_proxy):
         for wrap in (True, False):
-            for toggle in (None, False, True):
-                for clicked in (None, False, True):
+            for toggle in (False, True):
+                for clicked in (False, True):
                     frame(lambda: (imgui.button("b"), f("##p", True, "a long line " * 20, wrap, toggle, clicked, cfg),
                                    f(7, False, "x", is_clicked=clicked)))
+        for kw in ({"toggle_on_click": None}, {"is_clicked": None}):  # proxies: no item to follow, so no None
+            with pytest.raises(TypeError):
+                f("##p", True, "x", **kw)
     assert cfg.default_wrap_width == width
     for gone in ("text_unformatted", "text_md_unformatted", "text_link", "text_md_link", "toggle_on_click",
                  "text_proxy_toggle"):
@@ -481,11 +484,15 @@ def test_stationary_tooltip_click_and_context_managers(ctx):
         assert frame(lambda: draw(begin, *args, toggle_on_click=True, is_clicked=True, config=cfg))[0]   # at once
         assert frame(lambda: draw(begin, *args, is_clicked=False))[0]                       # stays open
         assert not frame(lambda: draw(begin, *args, toggle_on_click=True, is_clicked=True))[0]  # clicked: hidden
-        for toggle in (None, False, True):
-            for clicked in (None, False, True):
+        choices = (False, True) if args else (None, False, True)          # proxy: no None
+        for toggle in choices:
+            for clicked in choices:
                 frame(lambda: draw(begin, *args, toggle, clicked, cfg))
         with pytest.raises(TypeError):                   # (refused while parsing the arguments: no frame needed)
             begin("##st", *args, config_override=cfg)
+        if args:
+            with pytest.raises(TypeError):
+                begin("##st", *args, toggle_on_click=None)
 
     def with_cm(cm, *args, **kw):
         imgui.button("b")
