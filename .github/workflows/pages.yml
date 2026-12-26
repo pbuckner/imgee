@@ -6,6 +6,7 @@ name: pages
 on:
   push:
     tags: ["v*"]
+    branches: [imgee-1.7.2-dev]        # until 1.7.2.0 is released: remove, here and in Settings > Environments
   workflow_dispatch:
 
 permissions:
