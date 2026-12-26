@@ -75,7 +75,8 @@ def draw_pictures(args, plugin, out: str) -> dict:
     glfw.glfwInit()
     run = windows.Runner(argparse.Namespace(gl=False, x1=False, font_size=None, hidden=True, frames=1, theme=None))
     XP.run = run                            # (as the tool's main() does: the stand-in xp draws through it)
-    state = {"markdown": "", "bottom": 0.0, "id": 0}
+    state = {"markdown": "", "bottom": 0.0, "id": 0, "config": imgee.MarkdownConfig()}
+    state["config"].wrap_width = float(WIDTH - 2 * PAD)
     tables = plugin.MarkdownTables()
 
     def draw(_wid, _ref):
@@ -84,7 +85,7 @@ def draw_pictures(args, plugin, out: str) -> dict:
         imgui.set_cursor_pos((PAD, PAD))
         imgui.push_id(state["id"])                          # (each example its own state)
         imgui.begin_group()
-        imgee.markdown.text_wrapped(state["markdown"], WIDTH - 2 * PAD)
+        imgee.markdown.text(state["markdown"], config=state["config"])
         imgui.end_group()
         state["bottom"] = imgui.get_item_rect_max().y
         imgui.pop_id()

@@ -264,6 +264,32 @@ static void remember_open(nb::handle str_id, ImGuiID hid, bool open) {
         g_open_str_ids[{ImGui::GetCurrentContext(), nb::cast<std::string>(str_id)}] = hid;
 }
 
+// A MarkdownConfig argument (None: nullptr). Its Python class holds a subclass declared in generated_imgee.cpp (which
+// owns the strings), whose only base, at the same address, is ImGee's struct.
+static const ImGui::MarkdownConfig* markdown_config(nb::handle config, nb::handle type) {
+    if (config.is_none()) return nullptr;
+    if (!nb::isinstance(config, type))
+        throw nb::type_error("config must be a MarkdownConfig or None");
+    return nb::inst_ptr<ImGui::MarkdownConfig>(config);
+}
+
+// markdown.text()'s wrap and config, as what to give ImGee.
+struct MarkdownWrap {
+    ImGui::MarkdownConfig no_wrap;
+    const ImGui::MarkdownConfig* config;
+    bool at_window_edge = false;                            // else ImGee's Text: at the config's width, or at the wrap
+    MarkdownWrap(bool wrap, const ImGui::MarkdownConfig* c) : config(c) {       // position in effect
+        if (wrap) {
+            at_window_edge = ImGui::GetCurrentWindow()->DC.TextWrapPos < 0.0f;
+        } else {
+            if (!c) c = ImGui::GetDefaultMarkdownConfig();
+            if (c) no_wrap = *c;
+            no_wrap.wrapWidth = -1.0f;
+            config = &no_wrap;
+        }
+    }
+};
+
 // The tooltip set with set_default_tooltip_config(): ImGee keeps the pointer, so the binding owns it.
 static std::unique_ptr<TT::TooltipConfig> g_default_tooltip_config;
 
@@ -638,6 +664,35 @@ void pgee_bind_hand(nb::module_& m) {
     }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("text"), nb::arg("wrap") = true,
        nb::arg("toggle_on_click") = false, nb::arg("is_clicked") = false, nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::TextMDProxy: as text_proxy(), with Markdown text.");
+
+    // Markdown: one text() and one text_link() over ImGee's Text, TextWrapped, TextUnformatted (and *Link) and their
+    // wrap width forms, as the tooltips (user decision 2026-12-26).
+    //   wrap   True: at config.wrap_width, else at imgui.push_text_wrap_pos()'s position (as imgui.text_wrapped), else at
+    //          the window's edge; False: never, whatever the config says.
+    namespace MD = ImGui::Markdown;
+    nb::module_ mdm = nb::borrow<nb::module_>(m.attr("markdown"));
+    nb::handle config_type = nb::object(m.attr("MarkdownConfig")).release();     // (kept: the module is never unloaded)
+    mdm.def("text", [config_type](const std::string& text, bool wrap, nb::handle config) {
+        pgee::enter_nb();
+        MarkdownWrap w(wrap, markdown_config(config, config_type));
+        if (w.at_window_edge) MD::TextWrapped(text, w.config);
+        else MD::Text(text, w.config);
+    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
+       "ImGui::Markdown::Text / TextWrapped: draw Markdown at the cursor. wrap=False: lines are never wrapped, whatever\n"
+       "config.wrap_width says.");
+    mdm.def("text_link", [config_type](const std::string& text, bool wrap, nb::handle config) {
+        pgee::enter_nb();
+        MarkdownWrap w(wrap, markdown_config(config, config_type));
+        return w.at_window_edge ? MD::TextWrappedLink(text, w.config) : MD::TextLink(text, w.config);
+    }, nb::arg("text"), nb::arg("wrap") = true, nb::arg("config").none() = nb::none(),
+       "ImGui::Markdown::TextLink / TextWrappedLink: as text(), the whole text clickable; see LinkClickResult.");
+    mdm.def("button", [](const std::string& label, const std::string& tooltip_markdown, std::optional<ImVec2> size,
+                         float tooltip_wrap_width, bool tooltip_allowed) {
+        pgee::enter_nb();
+        return MD::Button(label, size.value_or(ImVec2(0.0f, 0.0f)), tooltip_markdown, tooltip_wrap_width, tooltip_allowed);
+    }, nb::arg("label"), nb::arg("tooltip_markdown") = "", nb::arg("size").none() = nb::none(),
+       nb::arg("tooltip_wrap_width") = 400.0f, nb::arg("tooltip_allowed") = true,
+       "ImGui::Markdown::Button: a button with a Markdown label, and tooltip.");
 
     // Host hooks (HostHook above): no context needed, process-wide like ImGee's statics.
     tt.def("set_host_hoverless_pointer_callback", [](std::optional<nb::callable> fn) {

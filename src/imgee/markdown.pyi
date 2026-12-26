@@ -8,7 +8,7 @@ from typing import Callable, Sequence, Union, overload
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import ImVec2, ImVec2Like
-from imgee import LinkClickResult, MarkdownConfig, PopupAlign, PopupAnchor
+from imgee import LinkClickResult, MarkdownConfig
 
 from imgee import MarkdownConfig
 
@@ -21,100 +21,15 @@ def register_style_tag(tag_name: str, default_style_params: str) -> None:
 def register_tag_alias(tag_name: str, format_template: str) -> None:
     """ImGui::Markdown::RegisterTagAlias (extensions/Markdown/imgui_markdown_ext.h)"""
 
-def text_unformatted(text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextUnformatted (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::Text (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::Text (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text(markdown_text: str, wrap_size: ImVec2Like, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::Text (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextWrapped (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextWrapped (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped(markdown_text: str, wrap_size: ImVec2Like, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextWrapped (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_unformatted_link(text: str, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextUnformattedLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_link(markdown_text: str, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_link(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_link(markdown_text: str, wrap_size: ImVec2Like, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped_link(markdown_text: str, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextWrappedLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped_link(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextWrappedLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def text_wrapped_link(markdown_text: str, wrap_size: ImVec2Like, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::Markdown::TextWrappedLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_wrapped_md(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::Markdown::TextWrappedMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def calc_markdown_size(markdown_text: str, wrap_width: float = 0.0, font_scale: float = 0.0, config_override: MarkdownConfig | None = None) -> ImVec2:
-    """ImGui::Markdown::CalcMarkdownSize (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def calc_size(markdown_text: str, wrap_width: float = 0.0, font_scale: float = 0.0, config_override: MarkdownConfig | None = None) -> ImVec2:
-    """ImGui::Markdown::CalcSize (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def calc_text_size(markdown_text: str, wrap_width: float = 0.0, font_scale: float = 0.0, config_override: MarkdownConfig | None = None) -> ImVec2:
+def calc_text_size(text: str, wrap_width: float = 0.0, font_scale: float = 0.0, config: MarkdownConfig | None = None) -> ImVec2:
     """ImGui::Markdown::CalcTextSize (extensions/Markdown/imgui_markdown_ext.h)"""
 
-@overload
-def button(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = "", tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
-    """ImGui::Markdown::Button (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button(label: str, tooltip_markdown: str, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True, size: ImVec2Like | None = None) -> bool:
-    """ImGui::Markdown::Button (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_md(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = "", tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
-    """ImGui::Markdown::ButtonMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_md(label: str, tooltip_markdown: str, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True, size: ImVec2Like | None = None) -> bool:
-    """ImGui::Markdown::ButtonMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def delayed_tooltip_md(markdown_text: str, wrap_width: float = 400.0, delay_frames: int = 30, is_allowed: bool = True) -> bool:
-    """ImGui::Markdown::DelayedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def delayed_tooltip_md(id: int, markdown_text: str, wrap_width: float = 400.0, delay_frames: int = 30, is_allowed: bool = True) -> bool:
-    """ImGui::Markdown::DelayedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def select_pulldown(label: str, current_item: int, items: Sequence[str], tooltips: Sequence[str] | None = None, width: float = 0.0, anchor: PopupAnchor = PopupAnchor.below_item, align: PopupAlign = PopupAlign.left, wrap: bool = False, natural_list_order: bool = True) -> tuple[bool, int]:
-    """ImGui::Markdown::SelectPulldown (widgets/imgui_popup_menus.h)"""
+def text(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> None:
+    """ImGui::Markdown::Text / TextWrapped: draw Markdown at the cursor. wrap=False: lines are never wrapped, whatever
+    config.wrap_width says."""
+def text_link(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> LinkClickResult:
+    """ImGui::Markdown::TextLink / TextWrappedLink: as text(), the whole text clickable; see LinkClickResult."""
+def button(label: str, tooltip_markdown: str = "", size: ImVec2Like | None = None, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
+    """ImGui::Markdown::Button: a button with a Markdown label, and tooltip."""
 
 Config = MarkdownConfig

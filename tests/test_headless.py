@@ -365,7 +365,7 @@ def test_load_fonts(ctx):
 
 def heading_heights():
     """Heights of the same word as #, ##, ### and bold text (not widths: the rule under a heading is full width)."""
-    return frame(lambda: [imgee.calc_markdown_size(m, 600.0)[1]
+    return frame(lambda: [imgee.markdown.calc_text_size(m, 600.0)[1]
                           for m in ("# Heading", "## Heading", "### Heading", "**Heading**")])[0]
 
 
@@ -467,6 +467,77 @@ def test_host_window_moving_and_wheel_interval_callbacks(capsys):
     assert imgee.get_discrete_wheel_min_interval_callback() is interval
     imgee.set_discrete_wheel_min_interval_callback(None)
     assert imgee.get_discrete_wheel_min_interval_callback() is None
+
+
+def extent(draw, width=300):
+    """(width, height) of what draw() draws in a child `width` wide."""
+    def child():
+        imgui.begin_child("c", (width, 400))
+        dl, at, y = imgui.get_window_draw_list(), imgui.get_cursor_screen_pos(), imgui.get_cursor_pos_y()
+        before = dl.vtx_buffer.size()
+        draw()
+        right = max(dl.vtx_buffer[i].pos.x for i in range(before, dl.vtx_buffer.size()))
+        size = right - at.x, imgui.get_cursor_pos_y() - y
+        imgui.end_child()
+        return size
+    frame(child)
+    return frame(child)[0]
+
+
+def test_markdown_wrap(ctx):
+    """markdown.text / text_link: wrap=True wraps at config.wrap_width, else imgui.push_text_wrap_pos(), else the
+    window's edge; wrap=False never, whatever the config says; the config passed is not changed."""
+    long = "**Bold** and a line of plain words that is much longer than the window is wide, so it has to wrap"
+    cfg = imgee.MarkdownConfig()
+    cfg.wrap_width = 150.0
+
+    def in_wrap_pos(f):
+        imgui.push_text_wrap_pos(200.0)
+        f(long)
+        imgui.pop_text_wrap_pos()
+    for f in (imgee.markdown.text, imgee.markdown.text_link):
+        line = extent(lambda: f("one line"))[1]
+        for off in (lambda: f(long, wrap=False), lambda: f(long, False, cfg)):
+            assert extent(off)[1] == pytest.approx(line, abs=2)
+        w, h = extent(lambda: f(long))
+        assert 200 < w <= 300 and h > 1.5 * line
+        w, h = extent(lambda: f(long, config=cfg))
+        assert 100 < w <= 150 and h > 3 * line
+        assert 150 < extent(lambda: in_wrap_pos(f))[0] <= 200
+        for bad in (cfg, 150.0):                                 # (the config, or a width, where wrap belongs)
+            with pytest.raises(TypeError):
+                f(long, bad)
+        with pytest.raises(TypeError):
+            f(long, config=imgee.timed_tooltip.get_current_tooltip_config())
+    assert cfg.wrap_width == 150.0
+    assert isinstance(frame(lambda: imgee.markdown.text_link("x"))[0], imgee.LinkClickResult)
+    assert frame(lambda: imgee.markdown.button("**Go**##b", "a *tip*", (80, 30)))[0] is False
+
+
+@pytest.mark.parametrize("own_config", [False, True])
+def test_markdown_link_tooltip(ctx, own_config):
+    """Resting the mouse on a link shows its address: with a config of your own too."""
+    config = imgee.MarkdownConfig() if own_config else None
+    at = []
+
+    def draw():
+        at.append(imgui.get_cursor_screen_pos())
+        imgee.markdown.text("[a link](https://www.x-plane.com)", config=config)
+    frame(draw)
+    lists = imgui.get_draw_data().cmd_lists_count
+    imgui.get_io().add_mouse_pos_event(at[0].x + 5, at[0].y + 6)
+    for _ in range(60):
+        frame(draw)
+    assert imgui.get_draw_data().cmd_lists_count > lists
+
+
+def test_markdown_has_one_name_for_each(ctx):
+    names = {n for n in dir(imgee.markdown) if not n.startswith("_")}
+    assert names == {"text", "text_link", "calc_text_size", "button", "register_tag", "register_style_tag",
+                     "register_tag_alias", "Config"}
+    for gone in ("text_md", "text_wrapped_md", "text_markdown", "button_md", "calc_markdown_size", "delayed_tooltip_md",
+                 "register_markdown_tag", "image_named", "MarkdownFormatType"):
+        assert not hasattr(imgee, gone), gone
 
 
 def test_tooltip_wrap_and_toggle(ctx):

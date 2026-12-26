@@ -573,7 +573,8 @@ def enum_pyname(e: cppapi.Enum) -> str:
 def load() -> tuple[cppapi.Api, list[Group]]:
     """Parse ImGee and classify every function: the input of the review and the emitters."""
     api = cppapi.parse()
-    api.enums[:] = [e for e in api.enums if not excluded_header(e.header)]
+    api.enums[:] = [e for e in api.enums if not excluded_header(e.header)
+                    and f"{e.ns}::{e.name}" not in policy.EXCLUDE_ENUMS]
     api.structs[:] = [s for s in api.structs if not excluded_header(s.header)]
     for e in api.enums:
         if e.name and not excluded_ns(e.ns):

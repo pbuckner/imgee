@@ -173,7 +173,7 @@
     "id": "inline_your_own_tags",
     "feature": "Your own tags",
     "markdown": "<mdx_alarm>OVERHEAT</mdx_alarm> <mdx_key>F1</mdx_key>",
-    "note": "Made with register_markdown_style_tag() and register_markdown_tag_alias()."
+    "note": "Made with markdown.register_style_tag() and markdown.register_tag_alias()."
    }
   ]
  },

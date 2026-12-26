@@ -24,35 +24,6 @@ from . import timed_tooltip as timed_tooltip
 from . import markdown as md
 from . import themes as themes
 
-class MarkdownImageAlign(enum.IntEnum):
-    """ImGui::MarkdownImageAlign (extensions/Markdown/imgui_markdown.h)"""
-    none = 0
-    left = 1
-    center = 2
-    right = 3
-
-class MarkdownImageFloat(enum.IntEnum):
-    """ImGui::MarkdownImageFloat (extensions/Markdown/imgui_markdown.h)"""
-    none = 0
-    left = 1
-    right = 2
-
-class MarkdownFormatType(enum.IntEnum):
-    """ImGui::MarkdownFormatType (extensions/Markdown/imgui_markdown.h)"""
-    normal_text = 0
-    heading = 1
-    unordered_list = 2
-    ordered_list = 3
-    link = 4
-    emphasis = 5
-    code_block = 6
-
-class TableColumnAlign(enum.IntEnum):
-    """ImGui::TableColumnAlign (extensions/Markdown/imgui_markdown.h)"""
-    left = 0
-    center = 1
-    right = 2
-
 class BadgeVariant(enum.IntEnum):
     """ImGui::ImGuiBadgeVariant (widgets/imgui_badges.h)"""
     default = 0
@@ -346,66 +317,6 @@ def bold_italic_text_unformatted(text: str) -> None:
 
 def bold_italic_text(text: str) -> None:
     """ImGui::BoldItalicText (extensions/Typography/imgui_font_roles.h)"""
-
-def register_markdown_tag(tag_name: str, callback: Callable[[str, str], None]) -> None:
-    """ImGui::RegisterMarkdownTag (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def register_markdown_widget(tag_name: str, callback: Callable[[str, str], None]) -> None:
-    """ImGui::RegisterMarkdownWidget (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def register_markdown_style_tag(tag_name: str, default_style_params: str) -> None:
-    """ImGui::RegisterMarkdownStyleTag (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def register_markdown_tag_alias(tag_name: str, format_template: str) -> None:
-    """ImGui::RegisterMarkdownTagAlias (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::TextMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_wrapped_md(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::TextWrappedMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_md_link(markdown_text: str, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::TextMDLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_markdown(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::TextMarkdown (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_wrapped_markdown(markdown_text: str, config_override: MarkdownConfig | None = None) -> None:
-    """ImGui::TextWrappedMarkdown (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def text_markdown_link(markdown_text: str, config_override: MarkdownConfig | None = None) -> LinkClickResult:
-    """ImGui::TextMarkdownLink (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def calc_markdown_size(markdown_text: str, wrap_width: float = 0.0, font_scale: float = 0.0, config_override: MarkdownConfig | None = None) -> ImVec2:
-    """ImGui::CalcMarkdownSize (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_md(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = "", tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
-    """ImGui::ButtonMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_md(label: str, tooltip_markdown: str, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True, size: ImVec2Like | None = None) -> bool:
-    """ImGui::ButtonMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_markdown(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = "", tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
-    """ImGui::ButtonMarkdown (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def button_markdown(label: str, tooltip_markdown: str, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True, size: ImVec2Like | None = None) -> bool:
-    """ImGui::ButtonMarkdown (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def delayed_tooltip_md(markdown_text: str, wrap_width: float = 400.0, delay_frames: int = 30, is_allowed: bool = True) -> bool:
-    """ImGui::DelayedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-@overload
-def delayed_tooltip_md(id: int, markdown_text: str, wrap_width: float = 400.0, delay_frames: int = 30, is_allowed: bool = True) -> bool:
-    """ImGui::DelayedTooltipMD (extensions/Markdown/imgui_markdown_ext.h)"""
-
-def image_named(name: str, size: ImVec2Like | None = None, uv0: ImVec2Like = (0.0, 0.0), uv1: ImVec2Like = (1.0, 1.0), tint_col: Color = (1.0, 1.0, 1.0, 1.0), border_col: Color = (0.0, 0.0, 0.0, 0.0)) -> None:
-    """ImGui::ImageNamed (extensions/Typography/imgui_styled_text.h)"""
 
 def styled_text_unformatted(text: str) -> None:
     """ImGui::StyledTextUnformatted (extensions/Typography/imgui_styled_text.h)"""

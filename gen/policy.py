@@ -146,17 +146,35 @@ EXCLUDE = {
     "ImGui::KeyCap": "an alias of Kbd (named after Markdown's <keycap>): not needed (user decision 2026-12-23)",
 }
 
+# One name for each Markdown function, in imgee.markdown (user decision 2026-12-26).
+EXCLUDE.update({
+    **{f"ImGui::Markdown::{n}": "markdown.text(wrap=)" for n in ("TextWrapped", "TextUnformatted", "TextMD", "TextWrappedMD")},
+    **{f"ImGui::{n}": "markdown.text()" for n in ("TextMD", "TextWrappedMD", "TextMarkdown", "TextWrappedMarkdown")},
+    **{f"ImGui::Markdown::{n}": "markdown.text_link(wrap=)" for n in ("TextWrappedLink", "TextUnformattedLink")},
+    **{f"ImGui::{n}": "markdown.text_link()" for n in ("TextMDLink", "TextMarkdownLink")},
+    **{q: "markdown.calc_text_size()" for q in ("ImGui::CalcMarkdownSize", "ImGui::Markdown::CalcMarkdownSize",
+                                                "ImGui::Markdown::CalcSize")},
+    **{q: "markdown.button()" for q in ("ImGui::Markdown::ButtonMD", "ImGui::ButtonMD", "ImGui::ButtonMarkdown")},
+    **{q: "timed_tooltip.text_md()" for q in ("ImGui::Markdown::DelayedTooltipMD", "ImGui::DelayedTooltipMD")},
+    "ImGui::Markdown::SelectPulldown": "select_pulldown_md()",
+    "ImGui::RegisterMarkdownTag": "markdown.register_tag()",
+    "ImGui::RegisterMarkdownWidget": "markdown.register_tag()",
+    "ImGui::RegisterMarkdownStyleTag": "markdown.register_style_tag()",
+    "ImGui::RegisterMarkdownTagAlias": "markdown.register_tag_alias()",
+    "ImGui::ImageNamed": "image()",
+})
+
+# Enums no bound function takes or returns (user decision 2026-12-26).
+EXCLUDE_ENUMS = {"ImGui::MarkdownImageAlign", "ImGui::MarkdownImageFloat", "ImGui::MarkdownFormatType",
+                 "ImGui::TableColumnAlign"}
+
 _CB1 = "std::function<void (const std::string &)>"
 _CB1_WHY = "C++ convenience wrapper around the (inner_text, param) callback form"
 
 # Overloads dropped from a group that is otherwise bound (C++ signature substring -> reason).
 EXCLUDE_OVERLOADS = {
-    "ImGui::Markdown::CalcMarkdownSize": [("ImGuiID hash_id, int pass", "internal two-pass layout form")],
-    "ImGui::Markdown::CalcSize": [("ImGuiID hash_id, int pass", "internal two-pass layout form")],
     "ImGui::Markdown::CalcTextSize": [("ImGuiID hash_id, int pass", "internal two-pass layout form")],
     "ImGui::ShowImGeeDemoContent": [("ImGeeDemoHostHooks", "host hooks are C function pointers")],
-    "ImGui::RegisterMarkdownTag": [(_CB1, _CB1_WHY)],
-    "ImGui::RegisterMarkdownWidget": [(_CB1, _CB1_WHY)],
     "ImGui::Markdown::RegisterTag": [(_CB1, _CB1_WHY)],
 }
 
@@ -206,14 +224,6 @@ RENAME_WORDS = {"ImGee": "imgee"}
 #   3. a second name, only where the C++ difference is the value's type (float / int). A bool / int pair
 #      is one name instead: the bool form (any bool value takes an int, by its truth).
 
-_MD_TEXT_NOTE = ("Typed overloads, as C++: the second argument is a wrap width (float), a wrap size "
-                 "(ImVec2Like), or absent.")
-_MD_BUTTON = ("@overload\n{name}(label: str, size: ImVec2Like | None = None, tooltip_markdown: str = \"\", "
-              "tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool\n"
-              "@overload\n{name}(label: str, tooltip_markdown: str, tooltip_wrap_width: float = 400.0, "
-              "tooltip_allowed: bool = True, size: ImVec2Like | None = None) -> bool")
-_MD_BUTTON_NOTE = ("Typed overloads (second argument ImVec2Like vs str), as C++. The size parameter is "
-                   "`size` in both (C++ calls it `size_arg` in some overloads).")
 _MENU = ("{name}(label: str, shortcut: str | None = None, p_selected: bool, enabled: bool = True) -> tuple[bool, bool]\n"
          "{name}_simple(label: str, shortcut: str | None = None, selected: bool = False, enabled: bool = True) -> bool")
 _MENU_NOTE = ("The two C++ overloads take the same Python types (selected: bool vs bool*), so they cannot be "
@@ -246,24 +256,16 @@ SHAPES = {
         "variant) is the theme's key cap colors; a Color is the background; a (background, text) pair may hold None "
         "for either."),
     "ImGui::Markdown::Text": (
-        "@overload\nmarkdown.text(markdown_text: str, config_override: MarkdownConfig | None = None) -> None\n"
-        "@overload\nmarkdown.text(markdown_text: str, wrap_width: float, config_override: MarkdownConfig | None = None) -> None\n"
-        "@overload\nmarkdown.text(markdown_text: str, wrap_size: ImVec2Like, config_override: MarkdownConfig | None = None) -> None",
-        _MD_TEXT_NOTE),
-    "ImGui::Markdown::TextWrapped": ("(as markdown.text)", _MD_TEXT_NOTE),
-    "ImGui::Markdown::TextLink": ("(as markdown.text, returning bool)", _MD_TEXT_NOTE),
-    "ImGui::Markdown::TextWrappedLink": ("(as markdown.text, returning bool)", _MD_TEXT_NOTE),
-    "ImGui::Markdown::Button": (_MD_BUTTON.format(name="markdown.button"), _MD_BUTTON_NOTE),
-    "ImGui::Markdown::ButtonMD": (_MD_BUTTON.format(name="markdown.button_md"), "Alias of Markdown::Button."),
-    "ImGui::ButtonMD": (_MD_BUTTON.format(name="button_md"), "Alias of Markdown::Button."),
-    "ImGui::ButtonMarkdown": (_MD_BUTTON.format(name="button_markdown"), "Alias of Markdown::Button."),
-    "ImGui::Markdown::DelayedTooltipMD": (
-        "@overload\nmarkdown.delayed_tooltip_md(markdown_text: str, wrap_width: float = 400.0, delay_frames: int = 30, "
-        "is_allowed: bool = True) -> bool\n"
-        "@overload\nmarkdown.delayed_tooltip_md(id: int, markdown_text: str, wrap_width: float = 400.0, "
-        "delay_frames: int = 30, is_allowed: bool = True) -> bool",
-        "Typed overloads (first argument str vs int id), as C++."),
-    "ImGui::DelayedTooltipMD": ("(as markdown.delayed_tooltip_md)", "Alias of Markdown::DelayedTooltipMD."),
+        "markdown.text(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> None",
+        "One function over Text, TextWrapped and TextUnformatted, as the tooltips' text (user decision 2026-12-26), "
+        "bound by hand. The wrap width and size forms: config.wrap_width."),
+    "ImGui::Markdown::TextLink": (
+        "markdown.text_link(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> LinkClickResult",
+        "As markdown.text, over TextLink, TextWrappedLink and TextUnformattedLink."),
+    "ImGui::Markdown::Button": (
+        "markdown.button(label: str, tooltip_markdown: str = \"\", size: ImVec2Like | None = None, "
+        "tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool",
+        "One form of the two C++ orders (user decision 2026-12-26), bound by hand."),
     "ImGui::TimedTooltip::TextMDProxy": (
         "timed_tooltip.text_md_proxy(str_id: str | int, is_hovered: bool, text: str, wrap: bool = True, "
         "toggle_on_click: bool | None = None, is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool",
@@ -362,9 +364,7 @@ PARAMS = {
     "ImGui::OpenPopupAtItem": {"none": {"anchor_gap_y": "float"}},    # None: C++ FLT_MAX = the global default (user 2026-12-24)
     "ImGui::IsMenuStripOpen": {"name": "is_menu_bar_open"},
     "ImGui::GetMenuStripLastPopupSize": {"name": "get_menu_bar_last_popup_size"},
-    **{q: {"rename": {"md_config": "config_override"}} for q in (
-        "ImGui::CalcMarkdownSize", "ImGui::Markdown::CalcMarkdownSize", "ImGui::Markdown::CalcSize",
-        "ImGui::Markdown::CalcTextSize")},
+    "ImGui::Markdown::CalcTextSize": {"rename": {"markdown_text": "text", "md_config": "config"}},
     "ImGui::SetImGeeDemoTab": {"rename": {"tab_index_0_based": "index"}},
 }
 
@@ -394,13 +394,7 @@ SHAPE_IMPL = {
     "ImGui::Badge": {"mode": "hand"},
     "ImGui::Pill": {"mode": "hand"},
     "ImGui::Kbd": {"mode": "hand"},
-    **{f"ImGui::Markdown::{n}": {"mode": "overloads", "order": [r"markdown_text, const \w+ \* config", r"float wrap_width",
-                                                                 r"ImVec2 & wrap_size"]}
-       for n in ("Text", "TextWrapped", "TextLink", "TextWrappedLink")},
-    **{q: {"mode": "overloads", "order": [r"label, const ImVec2 &"], "rename": _SIZE}
-       for q in ("ImGui::Markdown::Button", "ImGui::Markdown::ButtonMD", "ImGui::ButtonMD", "ImGui::ButtonMarkdown")},
-    "ImGui::Markdown::DelayedTooltipMD": {"mode": "overloads", "order": [r"\(const std::string"]},
-    "ImGui::DelayedTooltipMD": {"mode": "overloads", "order": [r"\(const std::string"]},
+    **{f"ImGui::Markdown::{n}": {"mode": "hand"} for n in ("Text", "TextLink", "Button")},
     "ImGui::TimedTooltip::TextMDProxy": {"mode": "hand"},
     "ImGui::CycleItemOnMouseWheel": {"mode": "overloads", "drop": [r"bool \* v"], "order": [r"min_idx"],
                                      "rename": {"current_idx": "v", "min_idx": "v_min", "max_idx": "v_max"}},
@@ -453,7 +447,7 @@ HAND = {
         "        ToggleOnClick(false) first), then config (user decisions 2026-12-24)",
     "ImGui::TimedTooltip::TextMD": "as text: TextMDUnformatted, TextMDLink",
     "ImGui::TimedTooltip::TextProxy": "as text, for any item: str_id, is_hovered, text, wrap, toggle_on_click, is_clicked\n"
-        "        (None: ImGui::IsItemClicked()), config (user decision 2026-12-24)",
+        "        (both plain bools, the caller's), config (user decisions 2026-12-24, 2026-12-26)",
     "ImGui::TimedTooltip::TextMDProxy": "as text_proxy, Markdown",
     "ImGui::TimedTooltip::SetHostWindowMovingCallback": "as set_host_hoverless_pointer_callback (user 2026-12-24)",
     "ImGui::TimedTooltip::GetHostWindowMovingCallback": "returns the Python callable, or None",
@@ -464,6 +458,10 @@ HAND = {
     "ImGui::SetDefaultPopupAnchorGap": "gap_y=None stores ImGee's FLT_MAX (flush), as anchor_gap_y elsewhere (user\n"
         "        2026-12-24)",
     "ImGui::GetDefaultPopupAnchorGap": "FLT_MAX (flush) returns None",
+    "ImGui::Markdown::Text": "wrap=True (TextWrapped, within imgui.push_text_wrap_pos() if set; False: one line for each\n"
+        "        line, whatever the config says), config (user decision 2026-12-26)",
+    "ImGui::Markdown::TextLink": "as markdown.text",
+    "ImGui::Markdown::Button": "one parameter order for the two C++ forms",
     "ImGui::IconButton": "icon_button(label, icon_name, size=None, icon_on_right=False, tooltip=None, icon_color=None)\n"
         "        over IconButton (no visible text: \"##id\") and ButtonIcon (text + icon) (user decision 2026-12-23)",
 }
@@ -509,7 +507,9 @@ EXTRA_STRUCTS: list[str] = []
 # C++ run when a Python-made struct is constructed (holder classes only), before its strings are repointed.
 # MarkdownConfig: ImGee draws its code-block Copy button disabled unless setClipboardTextFn is set (a compile-time
 # check that ignores ImGui's platform clipboard hooks, which xp_imgui sets for every window).
-STRUCT_INIT = {"MarkdownConfig": "setClipboardTextFn = &pgee::markdown_clipboard_marker;"}
+# And its link and image tooltips are drawn only when tooltipCallback is set (as cpp/runtime.cpp's default config has it).
+STRUCT_INIT = {"MarkdownConfig": "setClipboardTextFn = &pgee::markdown_clipboard_marker; "
+                                 "tooltipCallback = &ImGui::defaultMarkdownTooltipCallback;"}
 
 # Python names for ImGee structs (C++ name -> Python name; user decision 2026-12-18).
 STRUCT_NAMES = {"MenuStripConfig": "MenuBarConfig", "MenuStripState": "MenuBarState"}
@@ -593,6 +593,15 @@ def icon_button(label: str, icon_name: str, size: ImVec2Like | None = None, icon
 def kbd(key_label: str, colors: BadgeVariant | Color | tuple[Color | None, Color | None] | None = None) -> None:
     """A keyboard key cap (ImGui::Kbd). colors: None (the theme's key cap colors), a BadgeVariant, a background Color,
     or (background, text) Colors, either of which may be None (the theme's)."""
+''',
+    "markdown": '''
+def text(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> None:
+    """ImGui::Markdown::Text / TextWrapped: draw Markdown at the cursor. wrap=False: lines are never wrapped, whatever
+    config.wrap_width says."""
+def text_link(text: str, wrap: bool = True, config: MarkdownConfig | None = None) -> LinkClickResult:
+    """ImGui::Markdown::TextLink / TextWrappedLink: as text(), the whole text clickable; see LinkClickResult."""
+def button(label: str, tooltip_markdown: str = "", size: ImVec2Like | None = None, tooltip_wrap_width: float = 400.0, tooltip_allowed: bool = True) -> bool:
+    """ImGui::Markdown::Button: a button with a Markdown label, and tooltip."""
 ''',
     "timed_tooltip": '''
 def begin_stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,
