@@ -310,9 +310,9 @@ SHAPES = {
         "menu_item(label: str, shortcut: str | None = None, selected: bool = False, enabled: bool = True) -> tuple[LinkClickResult, bool]",
         "The pointer form only, given defaults: menu_item(label)[0] is the value form (user 2026-12-18)."),
     "ImGui::DocumentViewer": (
-        "@overload\ndocument_viewer(str_id: str, markdown_text: str, state: DocumentViewerState, "
+        "@overload\ndocument_viewer(str_id: str, text: str, state: DocumentViewerState, "
         "config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool\n"
-        "@overload\ndocument_viewer(str_id: str, markdown_text: str, config: DocumentViewerConfig | None = None, "
+        "@overload\ndocument_viewer(str_id: str, text: str, config: DocumentViewerConfig | None = None, "
         "size: ImVec2Like | None = None) -> bool",
         "Typed overloads (third argument state vs config), as C++. Caution: without a state, ImGee keeps one per "
         "id in a process-wide table that is never freed and is shared by every window using that id; "
@@ -412,7 +412,8 @@ SHAPE_IMPL = {
     # value form (user 2026-12-18)
     "ImGui::MenuItemLink": {"mode": "pick", "forms": [("menu_item", r"bool \* p_selected")],
                             "defaults": {"shortcut": "nullptr", "p_selected": "false"}, "rename": {"p_selected": "selected"}},
-    "ImGui::DocumentViewer": {"mode": "overloads", "order": [r"DocumentViewerState &"]},
+    "ImGui::DocumentViewer": {"mode": "overloads", "order": [r"DocumentViewerState &"],
+                              "rename": {"markdown_text": "text"}},
     "ImGui::CopyLastItemButton": {"mode": "pick", "forms": [("copy_last_item_button", r"const char \* fallback_text")],
                                   "defaults": {"fallback_text": "nullptr"}, "rename": {"str_id": "label"}},
 }

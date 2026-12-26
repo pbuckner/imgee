@@ -326,9 +326,9 @@ The pointer form only, given defaults: menu_item(label)[0] is the value form (us
 **Proposed:**
 ```python
 @overload
-document_viewer(str_id: str, markdown_text: str, state: DocumentViewerState, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool
+document_viewer(str_id: str, text: str, state: DocumentViewerState, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool
 @overload
-document_viewer(str_id: str, markdown_text: str, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool
+document_viewer(str_id: str, text: str, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool
 ```
 Typed overloads (third argument state vs config), as C++. Caution: without a state, ImGee keeps one per id in a process-wide table that is never freed and is shared by every window using that id; the docs will recommend passing a DocumentViewerState.
 

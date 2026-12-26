@@ -542,11 +542,11 @@ def step_document_search_match(state: DocumentViewerState, delta: int) -> bool:
     """ImGui::StepDocumentSearchMatch (extensions/DocViewer/imgui_doc_viewer.h)"""
 
 @overload
-def document_viewer(str_id: str, markdown_text: str, state: DocumentViewerState, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
+def document_viewer(str_id: str, text: str, state: DocumentViewerState, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
     """ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)"""
 
 @overload
-def document_viewer(str_id: str, markdown_text: str, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
+def document_viewer(str_id: str, text: str, config: DocumentViewerConfig | None = None, size: ImVec2Like | None = None) -> bool:
     """ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)"""
 
 def spinner(label: str, radius: float = 0.0, thickness: float = -1.0, color: Color | None = None, speed: float = 1.0) -> bool:

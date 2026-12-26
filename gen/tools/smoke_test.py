@@ -137,7 +137,7 @@ def body():
     cfg = imgee.DocumentViewerConfig()
     cfg.title = "My doc"
     check("cfg.title", lambda: cfg.title)
-    check("document_viewer", lambda: imgee.document_viewer("doc", "# Title\ntext", st, cfg, (300, 200)))
+    check("document_viewer", lambda: imgee.document_viewer("doc", text="# Title\ntext", state=st, config=cfg, size=(300, 200)))
     zs = imgee.ZoomableViewportState()
     if check("begin_zoomed_viewport", lambda: imgee.begin_zoomed_viewport("zv", zs, (100, 100))) is not None:
         check("end_zoomed_viewport", lambda: imgee.end_zoomed_viewport(zs))

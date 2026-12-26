@@ -842,24 +842,24 @@ void bind_ImGui(std::map<std::string, nb::module_>& mods) {
         nb::arg("state"),
         nb::arg("delta"),
         "ImGui::StepDocumentSearchMatch (extensions/DocViewer/imgui_doc_viewer.h)");
-    m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_markdown_text, ImGui::DocumentViewerState& a_state, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
+    m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_text, ImGui::DocumentViewerState& a_state, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const char *, size_t, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_markdown_text.c_str(), (size_t)a_markdown_text.size(), a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
+        auto&& r = static_cast<bool (*)(const char *, const char *, size_t, ImGui::DocumentViewerState &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_text.c_str(), (size_t)a_text.size(), a_state, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
         return r;
     },
         nb::arg("str_id"),
-        nb::arg("markdown_text"),
+        nb::arg("text"),
         nb::arg("state"),
         nb::arg("config").none() = nb::none(),
         nb::arg("size").none() = nb::none(),
         "ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)");
-    m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_markdown_text, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
+    m.def("document_viewer", [](const std::string& a_str_id, const std::string& a_text, PyDocumentViewerConfig* a_config, std::optional<ImVec2> a_size) {
         pgee::enter_nb();
-        auto&& r = static_cast<bool (*)(const char *, const std::string &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_markdown_text, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
+        auto&& r = static_cast<bool (*)(const char *, const std::string &, const ImGui::DocumentViewerConfig *, const ImVec2 &)>(&ImGui::DocumentViewer)(a_str_id.c_str(), a_text, a_config, (a_size ? *a_size : ImVec2(0.0f, 0.0f)));
         return r;
     },
         nb::arg("str_id"),
-        nb::arg("markdown_text"),
+        nb::arg("text"),
         nb::arg("config").none() = nb::none(),
         nb::arg("size").none() = nb::none(),
         "ImGui::DocumentViewer (extensions/DocViewer/imgui_doc_viewer.h)");
