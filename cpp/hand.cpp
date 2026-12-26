@@ -511,23 +511,42 @@ void pgee_bind_hand(nb::module_& m) {
        "ImGui::EndZoomedViewport (extensions/Viewport/imgui_zoomable_viewport.h): state=None calls the no-argument form.");
 
     nb::module_ tt = nb::borrow<nb::module_>(m.attr("timed_tooltip"));
-    tt.def("begin_stationary_tooltip", [](nb::handle str_id, TT::TooltipConfig* config_override) {
+    // toggle_on_click / is_clicked as on text(): ImGee's begin has no click handling, so the click goes to
+    // HandleTooltipClick first, as TextProxyV does before the same core. None: the item decides (its own
+    // click-toggle mark, keyed by the item's id), and imgui.is_item_clicked().
+    auto stationary_click = [](ImGuiID hid, ImGuiID item_id, std::optional<bool> toggle_on_click,
+                               std::optional<bool> is_clicked, TT::TooltipConfig* config) {
+        bool toggle = toggle_on_click ? *toggle_on_click
+                                      : ImGui::Detail::ShouldToggleTooltipOnClick(item_id, ImGui::IsItemActive());
+        bool clicked = is_clicked ? *is_clicked : ImGui::IsItemClicked();
+        TT::Detail::ApplyPendingInteractedRect(hid, config);
+        TT::HandleTooltipClick(hid, clicked, toggle, config);
+    };
+    tt.def("begin_stationary_tooltip", [stationary_click](nb::handle str_id, std::optional<bool> toggle_on_click,
+                                                          std::optional<bool> is_clicked, TT::TooltipConfig* config) {
         pgee::enter_nb();
         ImGuiID hid = pgee::nb_id(str_id);
-        bool open = TT::BeginStationaryTooltip(hid, config_override);
+        stationary_click(hid, ImGui::GetItemID(), toggle_on_click, is_clicked, config);
+        bool open = TT::BeginStationaryTooltip(hid, config);
         remember_open(str_id, hid, open);
         return open;
-    }, nb::arg("str_id"), nb::arg("config_override").none() = nb::none(),
+    }, nb::arg("str_id"), nb::arg("toggle_on_click").none() = nb::none(), nb::arg("is_clicked").none() = nb::none(),
+       nb::arg("config").none() = nb::none(),
        "ImGui::TimedTooltip::BeginStationaryTooltip (extensions/TimedTooltip/imgui_tooltip_ext.h): when True,\n"
-       "draw the content, then call end_stationary_tooltip() with the same id.");
-    tt.def("begin_stationary_tooltip_proxy", [](nb::handle str_id, bool is_hovered, TT::TooltipConfig* config_override) {
+       "draw the content, then call end_stationary_tooltip() with the same id. toggle_on_click, is_clicked: as text_proxy().");
+    tt.def("begin_stationary_tooltip_proxy", [stationary_click](nb::handle str_id, bool is_hovered,
+                                                                std::optional<bool> toggle_on_click,
+                                                                std::optional<bool> is_clicked, TT::TooltipConfig* config) {
         pgee::enter_nb();
         ImGuiID hid = pgee::nb_id(str_id);
-        bool open = TT::BeginStationaryTooltipProxy(hid, is_hovered, config_override);
+        stationary_click(hid, hid, toggle_on_click, is_clicked, config);
+        bool open = TT::BeginStationaryTooltipProxy(hid, is_hovered, config);
         remember_open(str_id, hid, open);
         return open;
-    }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("config_override").none() = nb::none(),
-       "ImGui::TimedTooltip::BeginStationaryTooltipProxy (extensions/TimedTooltip/imgui_tooltip_ext.h).");
+    }, nb::arg("str_id"), nb::arg("is_hovered"), nb::arg("toggle_on_click").none() = nb::none(),
+       nb::arg("is_clicked").none() = nb::none(), nb::arg("config").none() = nb::none(),
+       "ImGui::TimedTooltip::BeginStationaryTooltipProxy (extensions/TimedTooltip/imgui_tooltip_ext.h).\n"
+       "toggle_on_click, is_clicked: as text_proxy().");
     tt.def("end_stationary_tooltip", [](nb::handle str_id) {
         pgee::enter_nb();
         if (str_id.is_none()) {

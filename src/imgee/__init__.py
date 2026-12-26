@@ -75,4 +75,27 @@ def menu(label: str, tooltip_md: Optional[str] = None, enabled: bool = True, wid
         end_menu()                                      # noqa: F821
 
 
-del os, sys, _m, _name, _sub, _part, contextmanager, Iterator, Optional
+def _stationary(name, begin, end):
+    """A context manager: begin() ... end(str_id), as the context managers above; yields True while the tooltip is
+    shown (draw its content then); end is called only after a begin that returned True."""
+    @contextmanager
+    def cm(str_id, *args, **kwargs) -> Iterator[bool]:
+        if not begin(str_id, *args, **kwargs):
+            yield False
+            return
+        try:
+            yield True
+        finally:
+            end(str_id)
+    cm.__name__ = cm.__qualname__ = name
+    cm.__module__ = timed_tooltip.__name__                                                  # noqa: F821
+    cm.__doc__ = f"with {name}(...) as shown: {begin.__name__}() ... end_stationary_tooltip(); same arguments."
+    setattr(timed_tooltip, name, cm)                                                        # noqa: F821
+
+
+_stationary("stationary_tooltip", timed_tooltip.begin_stationary_tooltip,                   # noqa: F821
+            timed_tooltip.end_stationary_tooltip)                                           # noqa: F821
+_stationary("stationary_tooltip_proxy", timed_tooltip.begin_stationary_tooltip_proxy,       # noqa: F821
+            timed_tooltip.end_stationary_tooltip)                                           # noqa: F821
+
+del os, sys, _m, _name, _sub, _part, contextmanager, Iterator, Optional, _stationary

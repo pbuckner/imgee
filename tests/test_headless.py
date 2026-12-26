@@ -459,6 +459,54 @@ def test_tooltip_wrap_and_toggle(ctx):
         frame(lambda: (imgui.button("b"), tt.text("x", cfg)))
 
 
+
+def test_stationary_tooltip_click_and_context_managers(ctx):
+    """begin_stationary_tooltip[_proxy] take toggle_on_click / is_clicked / config, as text_proxy: a click with
+    toggle_on_click=True opens the tooltip at once (no hover delay), the next click hides it. The context managers
+    make the end call only after a begin that returned True; config_override is gone."""
+    tt = imgee.timed_tooltip
+    cfg = tt.get_current_tooltip_config()
+
+    def draw(begin, *args, **kw):
+        imgui.button("b")
+        shown = begin(tip_id, *args, **kw)
+        if shown:
+            imgui.text("content")
+            tt.end_stationary_tooltip(tip_id)
+        return shown
+
+    for tip_id, begin, args in (("##st", tt.begin_stationary_tooltip, ()),
+                                ("##stp", tt.begin_stationary_tooltip_proxy, (True,))):
+        assert not frame(lambda: draw(begin, *args, config=cfg))[0]                       # hover delay: not yet
+        assert frame(lambda: draw(begin, *args, toggle_on_click=True, is_clicked=True, config=cfg))[0]   # at once
+        assert frame(lambda: draw(begin, *args, is_clicked=False))[0]                       # stays open
+        assert not frame(lambda: draw(begin, *args, toggle_on_click=True, is_clicked=True))[0]  # clicked: hidden
+        for toggle in (None, False, True):
+            for clicked in (None, False, True):
+                frame(lambda: draw(begin, *args, toggle, clicked, cfg))
+        with pytest.raises(TypeError):                   # (refused while parsing the arguments: no frame needed)
+            begin("##st", *args, config_override=cfg)
+
+    def with_cm(cm, *args, **kw):
+        imgui.button("b")
+        with cm(tip_id, *args, **kw) as shown:
+            if shown:
+                imgui.text("content")
+        return shown
+
+    for tip_id, cm, args in (("##cm", tt.stationary_tooltip, ()), ("##cmp", tt.stationary_tooltip_proxy, (True,))):
+        assert cm.__name__ in ("stationary_tooltip", "stationary_tooltip_proxy")
+        assert not frame(lambda: with_cm(cm, *args))[0]
+        assert frame(lambda: with_cm(cm, *args, toggle_on_click=True, is_clicked=True))[0]
+        assert frame(lambda: with_cm(cm, *args, is_clicked=False))[0]       # end was called: no ImGui assert
+        def raises():
+            imgui.button("b")
+            with pytest.raises(KeyError):
+                with cm(tip_id, *args, is_clicked=False) as shown:
+                    assert shown                                            # still open
+                    raise KeyError
+        frame(raises)                                    # the end call was made: the frame ends without an ImGui assert
+
 def test_open_popup_at_item_gap(ctx):
     """anchor_gap_y=None passes ImGee's sentinel (the global default); a number is used as given."""
     def draw():

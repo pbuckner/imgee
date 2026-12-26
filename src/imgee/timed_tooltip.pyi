@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import enum
+from contextlib import AbstractContextManager
 from typing import Callable, Sequence, Union, overload
 
 from imgui_bundle import imgui
@@ -77,11 +78,22 @@ def clear_active_tooltip() -> None:
 def mark_item_interacted(hash_id: int = 0, config_override: TooltipConfig | None = None) -> None:
     """ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def begin_stationary_tooltip(str_id: str | int, config_override: TooltipConfig | None = None) -> bool:
+def begin_stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,
+                             config: TooltipConfig | None = None) -> bool:
     """ImGui::TimedTooltip::BeginStationaryTooltip: when True, draw the content, then call
-    end_stationary_tooltip() with the same id."""
-def begin_stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, config_override: TooltipConfig | None = None) -> bool:
-    """ImGui::TimedTooltip::BeginStationaryTooltipProxy."""
+    end_stationary_tooltip() with the same id. toggle_on_click: as text(); is_clicked: None, imgui.is_item_clicked()."""
+def begin_stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool | None = None,
+                                   is_clicked: bool | None = None, config: TooltipConfig | None = None) -> bool:
+    """ImGui::TimedTooltip::BeginStationaryTooltipProxy. toggle_on_click, is_clicked: as text_proxy()."""
+# Context managers (imgee/__init__.py): yield what the begin call returned; end_stationary_tooltip() after a True one.
+def stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,
+                       config: TooltipConfig | None = None) -> AbstractContextManager[bool]:
+    """with imgee.timed_tooltip.stationary_tooltip(id) as shown: begin_stationary_tooltip() ...
+    end_stationary_tooltip(); draw the content when shown is True."""
+def stationary_tooltip_proxy(str_id: str | int, is_hovered: bool, toggle_on_click: bool | None = None,
+                             is_clicked: bool | None = None, config: TooltipConfig | None = None) -> AbstractContextManager[bool]:
+    """with imgee.timed_tooltip.stationary_tooltip_proxy(id, hovered) as shown: begin_stationary_tooltip_proxy() ...
+    end_stationary_tooltip()."""
 def end_stationary_tooltip(str_id: str | int | None = None) -> None:
     """ImGui::TimedTooltip::EndStationaryTooltip: None ends the most recently begun tooltip."""
 def set_default_tooltip_config(config: TooltipConfig | None) -> None:

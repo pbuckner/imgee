@@ -105,6 +105,15 @@ def body():
     check("text toggle_on_click", lambda: tt.text("tip", toggle_on_click=True))
     check("text_md toggle_on_click wrap=False", lambda: tt.text_md("**tip**", False, True, tt.get_current_tooltip_config()))
     check("begin_stationary_tooltip", lambda: tt.begin_stationary_tooltip("tip-id"))
+    check("begin_stationary_tooltip click options", lambda: tt.begin_stationary_tooltip("tip-id2", toggle_on_click=True,
+                                                                                       is_clicked=False, config=None))
+    def _cm():
+        with tt.stationary_tooltip("tip-cm") as shown:
+            if shown:
+                imgui.text("x")
+        with tt.stationary_tooltip_proxy(5, False) as shown:
+            pass
+    check("stationary_tooltip context managers", _cm)
     check("spinner", lambda: imgee.spinner("spin"))
     check("radial_timer", lambda: imgee.radial_timer("rt", 0.5, color=(1, 0, 0)))
     check("icon", lambda: imgee.icon("gear"))
