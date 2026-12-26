@@ -528,7 +528,7 @@ timed_tooltip.get_default_tooltip_config() -> TooltipConfig
 timed_tooltip.set_default_tooltip_config(config: TooltipConfig) -> None
 timed_tooltip.get_current_tooltip_config() -> TooltipConfig
 timed_tooltip.clear_active_tooltip() -> None
-timed_tooltip.mark_item_interacted(hash_id: int = 0, config_override: TooltipConfig | None = None) -> None
+timed_tooltip.mark_item_interacted(hash_id: int = 0, config: TooltipConfig | None = None) -> None
 timed_tooltip.get_host_window_moving_callback() -> HostWindowMovingFn    # alias of TimedTooltip::GetHostWindowMovingCallbackRef
 timed_tooltip.is_host_window_moving() -> bool
 timed_tooltip.get_host_hoverless_pointer_callback() -> HostHoverlessPointerFn    # alias of TimedTooltip::GetHostHoverlessPointerCallbackRef

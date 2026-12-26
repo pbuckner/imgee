@@ -330,6 +330,7 @@ SHAPES = {
 # "gate": {"param": p, "flag": f, "below": b[, "default": d]}: the C++ bool f is not a Python argument; it is on when
 #     p (now T | None) is given, and p must then be below b (ValueError); None passes C++ p's own default.
 PARAMS = {
+    "ImGui::TimedTooltip::MarkItemInteracted": {"rename": {"config_override": "config"}},   # as every tooltip function
     # A chaser after any widget: the range is always the caller's, so no 0..1 / 0..100 default (2026-12-16).
     "ImGui::AdjustItemOnMouseWheel": {
         "rename": {"val_ref": "v", "min_val": "v_min", "max_val": "v_max", "scale": "step",

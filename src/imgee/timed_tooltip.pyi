@@ -75,7 +75,7 @@ def get_current_tooltip_config() -> TooltipConfig:
 def clear_active_tooltip() -> None:
     """ImGui::TimedTooltip::ClearActiveTooltip (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
-def mark_item_interacted(hash_id: int = 0, config_override: TooltipConfig | None = None) -> None:
+def mark_item_interacted(hash_id: int = 0, config: TooltipConfig | None = None) -> None:
     """ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)"""
 
 def begin_stationary_tooltip(str_id: str | int, toggle_on_click: bool | None = None, is_clicked: bool | None = None,

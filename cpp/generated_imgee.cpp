@@ -1385,12 +1385,12 @@ void bind_ImGui_TimedTooltip(std::map<std::string, nb::module_>& mods) {
         static_cast<void (*)()>(&ImGui::TimedTooltip::ClearActiveTooltip)();
     },
         "ImGui::TimedTooltip::ClearActiveTooltip (extensions/TimedTooltip/imgui_tooltip_ext.h)");
-    m_timed_tooltip.def("mark_item_interacted", [](ImGuiID a_hash_id, ImGui::TimedTooltip::TooltipConfig* a_config_override) {
+    m_timed_tooltip.def("mark_item_interacted", [](ImGuiID a_hash_id, ImGui::TimedTooltip::TooltipConfig* a_config) {
         pgee::enter_nb();
-        static_cast<void (*)(unsigned int, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::MarkItemInteracted)(a_hash_id, a_config_override);
+        static_cast<void (*)(unsigned int, const ImGui::TimedTooltip::TooltipConfig *)>(&ImGui::TimedTooltip::MarkItemInteracted)(a_hash_id, a_config);
     },
         nb::arg("hash_id") = (ImGuiID)(0),
-        nb::arg("config_override").none() = nb::none(),
+        nb::arg("config").none() = nb::none(),
         "ImGui::TimedTooltip::MarkItemInteracted (extensions/TimedTooltip/imgui_tooltip_ext.h)");
 }
 } } 

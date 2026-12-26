@@ -114,6 +114,7 @@ def body():
         with tt.stationary_tooltip_proxy(5, False) as shown:
             pass
     check("stationary_tooltip context managers", _cm)
+    check("mark_item_interacted config", lambda: tt.mark_item_interacted(config=tt.get_current_tooltip_config()))
     check("spinner", lambda: imgee.spinner("spin"))
     check("radial_timer", lambda: imgee.radial_timer("rt", 0.5, color=(1, 0, 0)))
     check("icon", lambda: imgee.icon("gear"))
