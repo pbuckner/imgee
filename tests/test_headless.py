@@ -356,6 +356,43 @@ def test_load_fonts(ctx):
     assert imgee.load_fonts(20) is True
     assert font_role_names() == ROBOTO
     assert imgee.get_font(imgee.ImFontRole.italic).legacy_size == 20
+    R = imgee.ImFontRole
+    got = {r: (imgee.get_font(getattr(R, r)).get_debug_name(), imgee.get_font(getattr(R, r)).legacy_size)
+           for r in ("small", "title", "bold_large", "monospace_medium")}
+    assert got == {"small": ("Roboto-Regular.ttf", 17), "title": ("Roboto-Bold.ttf", 25),
+                   "bold_large": ("Roboto-Bold.ttf", 30), "monospace_medium": ("RobotoMono-Regular.ttf", 20)}
+
+
+def heading_heights():
+    """Heights of the same word as #, ##, ### and bold text (not widths: the rule under a heading is full width)."""
+    return frame(lambda: [imgee.calc_markdown_size(m, 600.0)[1]
+                          for m in ("# Heading", "## Heading", "### Heading", "**Heading**")])[0]
+
+
+def test_headings_get_smaller_by_level(ctx):
+    """With ImGee's fonts (each heading's font loaded at its own size)."""
+    h1, h2, h3, bold = heading_heights()
+    assert h1 > h2 > h3 > bold
+
+
+def test_headings_with_only_a_bold_role(ctx):
+    """No heading, title or bold_large role: the bold font, scaled. ImGee scales by the body font's nominal size, so
+    the body is a font loaded at the size it is drawn (ImGui's built-in one says 13 at any size: a smaller ###)."""
+    add = imgui.get_io().fonts.add_font_from_file_ttf
+    add(os.path.join(imgee.FONT_DIR, "Roboto-Regular.ttf"), 16)
+    imgui.get_style().font_size_base = 16
+    imgee.set_font_role(imgee.ImFontRole.bold, add(os.path.join(imgee.FONT_DIR, "Roboto-Bold.ttf"), 16))
+    h1, h2, h3, bold = heading_heights()
+    assert h1 > h2 > h3 > bold
+
+
+def test_heading_role_is_used_at_its_own_size(ctx):
+    add = imgui.get_io().fonts.add_font_from_file_ttf
+    path = os.path.join(imgee.FONT_DIR, "Roboto-Bold.ttf")
+    imgee.set_font_role(imgee.ImFontRole.bold, add(path, 16))
+    imgee.set_font_role(imgee.ImFontRole.heading1, add(path, 40))
+    h1, h2, h3, bold = heading_heights()
+    assert h1 - h2 == pytest.approx(40 - 16 * 1.25, abs=1.5) and h2 > h3 > bold
 
 
 def test_no_window_needed():

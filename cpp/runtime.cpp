@@ -291,12 +291,19 @@ static void sync_markdown_fonts() {
     cfg.italicFont = slot(R::Italic);
     cfg.boldItalicFont = slot(R::BoldItalic);
     cfg.monoFont = slot(R::Monospace);
-    cfg.h1Font = first(slot(R::Heading1), slot(R::BoldLarge));
-    cfg.h2Font = first(slot(R::Heading2), slot(R::Title));
-    cfg.h3Font = first(slot(R::Heading3), cfg.boldFont);
-    cfg.headingFormats[0].font = cfg.h1Font;
-    cfg.headingFormats[1].font = cfg.h2Font;
-    cfg.headingFormats[2].font = cfg.h3Font;
+    // Headings: the window's own role fonts at their own size; else the bold font, scaled (ImGee's
+    // ApplyProportionalHeadings ratios). Never left unset: ImGee would then take atlas slots 4 and 1 for
+    // BoldLarge and Title, whatever fonts those are.
+    ImFont* own[] = {first(slot(R::Heading1), slot(R::BoldLarge)), first(slot(R::Heading2), slot(R::Title)),
+                     slot(R::Heading3)};
+    const float scales[] = {1.50f, 1.25f, 1.12f};
+    for (int i = 0; i < 3; i++) {
+        cfg.headingFormats[i].font = first(own[i], cfg.boldFont);
+        cfg.headingFormats[i].scale = own[i] ? 0.0f : scales[i];
+    }
+    cfg.h1Font = own[0];
+    cfg.h2Font = own[1];
+    cfg.h3Font = own[2];
     // Hover tooltips on Markdown links and images: ImGee calls MarkdownConfig::tooltipCallback only when it is
     // set, and it defaults to NULL. Its own default shows an image's alt text (v1.5.3+), "Jump to section" for
     // #anchors, "Open document" for file:/local:/.pdf links and "Open in browser" + the URL for web links, in a
@@ -331,19 +338,25 @@ bool pgee::load_fonts(float size) {
     g_fonts_decided.insert(ctx);
     if (size <= 0.0f) size = ImGui::GetStyle().FontSizeBase > 0.0f ? ImGui::GetStyle().FontSizeBase : 16.0f;
     using R = ImGui::ImFontRole;
-    const std::pair<R, const char*> fonts[] = {{R::Bold, "Roboto-Bold.ttf"}, {R::Italic, "Roboto-Italic.ttf"},
-                                               {R::BoldItalic, "Roboto-BoldItalic.ttf"},
-                                               {R::Monospace, "RobotoMono-Regular.ttf"}};
+    // Every role ImGee would otherwise guess by atlas slot (GetFont's slots 0..8, not our order): an unset Small
+    // came out italic, an unset BoldLarge monospaced.
+    struct RoleFont { R role; const char* file; float scale; };
+    const RoleFont fonts[] = {{R::Bold, "Roboto-Bold.ttf", 1.0f}, {R::Italic, "Roboto-Italic.ttf", 1.0f},
+                              {R::BoldItalic, "Roboto-BoldItalic.ttf", 1.0f},
+                              {R::Monospace, "RobotoMono-Regular.ttf", 1.0f},
+                              {R::Small, "Roboto-Regular.ttf", 0.85f}, {R::Title, "Roboto-Bold.ttf", 1.25f},
+                              {R::BoldLarge, "Roboto-Bold.ttf", 1.5f}, {R::Heading3, "Roboto-Bold.ttf", 1.12f}};
     bool all = true;
     for (const auto& f : fonts) {
-        std::string path = g_font_dir + "/" + f.second;
+        std::string path = g_font_dir + "/" + f.file;
         FILE* fp = fopen(path.c_str(), "rb");                // (a missing file would be an ImGui error)
         if (!fp) { all = false; continue; }
         fclose(fp);
-        ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(path.c_str(), size);
-        if (font) ImGui::Detail::GetFontRoleSlot(f.first) = font;
+        ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(path.c_str(), size * f.scale);
+        if (font) ImGui::Detail::GetFontRoleSlot(f.role) = font;
         else all = false;
     }
+    ImGui::Detail::GetFontRoleSlot(R::MonospaceMedium) = ImGui::Detail::GetFontRoleSlot(R::Monospace);
     return all;
 }
 
